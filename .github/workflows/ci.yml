@@ -1,0 +1,46 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: go test -run=XXX -fuzz=FuzzDecode -fuzztime=30s ./internal/packets
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+
+  docker-functional:
+    runs-on: ubuntu-latest
+    needs: [go, web]
+    env:
+      MQTTMON_ADMIN_PASSWORD: CI-Admin-Pass-123
+      SENSORS_PASSWORD: ci-sensors-pass
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - run: |
+          docker run --rm --network mqttmon_default -v "$PWD/tests/functional:/t:ro" \
+            -e MQTT_HOST=broker -e HTTP_URL=http://broker:8080 \
+            -e ADMIN_PASSWORD="$MQTTMON_ADMIN_PASSWORD" -e DEVICE_PASSWORD="$SENSORS_PASSWORD" \
+            python:3.12-slim sh -c "pip install -q -r /t/requirements.txt && cd /tmp && python -m pytest -q -p no:cacheprovider /t"
+      - if: always()
+        run: docker compose logs broker
