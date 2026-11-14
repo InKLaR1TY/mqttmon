@@ -59,5 +59,25 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
+  # Test scenarios (leak, lost connection, spikes, bad data, attacks, load):
+  #   docker compose run --rm scenarios list
+  #   docker compose run --rm scenarios leak
+  scenarios:
+    profiles: ["tools"]
+    image: mqttmon-emulator:1.0.0
+    build: ./emulator
+    entrypoint: ["python", "-u", "scenarios.py"]
+    command: ["list"]
+    environment:
+      MQTT_HOST: broker
+      MQTT_USERNAME: sensors
+      MQTT_PASSWORD: ${SENSORS_PASSWORD:?set SENSORS_PASSWORD in .env}
+    depends_on:
+      broker:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
 volumes:
   mqttmon-data:
