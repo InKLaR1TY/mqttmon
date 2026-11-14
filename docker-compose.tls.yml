@@ -1,0 +1,27 @@
+# TLS overlay: MQTT over TLS on 8883 and the panel over HTTPS on 8443.
+#   sh deploy/gen-certs.sh my-server.local
+#   docker compose -f docker-compose.yml -f docker-compose.tls.yml up -d
+# Plain MQTT (1883) is disabled in this mode; remove MQTTMON_MQTT_ADDR below
+# to keep it for trusted local networks.
+services:
+  broker:
+    ports: !override
+      - "8883:8883"
+      - "8443:8443"
+    environment:
+      MQTTMON_MQTT_ADDR: ""
+      MQTTMON_MQTTS_ADDR: ":8883"
+      MQTTMON_HTTP_ADDR: ":8443"
+      MQTTMON_HTTP_TLS: "true"
+      MQTTMON_TLS_CERT: /certs/server.crt
+      MQTTMON_TLS_KEY: /certs/server.key
+    volumes:
+      - ./certs:/certs:ro
+
+  emulator:
+    environment:
+      MQTT_PORT: "8883"
+      MQTT_TLS: "true"
+      MQTT_CA: /certs/ca.crt
+    volumes:
+      - ./certs:/certs:ro

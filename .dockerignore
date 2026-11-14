@@ -1,0 +1,11 @@
+.git
+**/node_modules
+web/dist
+data
+bench/results
+tests/__pycache__
+**/*.db
+**/*.db-wal
+**/*.db-shm
+.env
+certs

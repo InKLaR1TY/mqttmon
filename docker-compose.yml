@@ -1,0 +1,63 @@
+# Start the broker with the panel:          docker compose up -d
+# Broker + sensor emulator (demo data):      docker compose --profile demo up -d
+# Panel: http://localhost:8080  MQTT: localhost:1883
+name: mqttmon
+
+services:
+  broker:
+    build:
+      context: .
+      target: runtime
+    image: mqttmon:1.0.0
+    restart: unless-stopped
+    ports:
+      - "1883:1883" # MQTT (sensors on the network connect here)
+      # The panel is plain HTTP, so by default it is published on localhost
+      # only. For network access use HTTPS (docker-compose.tls.yml) or set
+      # MQTTMON_PANEL_BIND=0.0.0.0 in a trusted network.
+      - "${MQTTMON_PANEL_BIND:-127.0.0.1}:8080:8080"
+      # - "8883:8883" # MQTT over TLS (see docs/SECURITY.md)
+    environment:
+      MQTTMON_ADMIN_PASSWORD: ${MQTTMON_ADMIN_PASSWORD:-}
+      MQTTMON_USERS_FILE: /config/users.json
+      SENSORS_PASSWORD: ${SENSORS_PASSWORD:?set SENSORS_PASSWORD in .env (cp .env.example .env)}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-}
+      MQTTMON_RETENTION_DAYS: ${MQTTMON_RETENTION_DAYS:-30}
+      MQTTMON_STORE_TOPICS: ${MQTTMON_STORE_TOPICS:-#}
+      MQTTMON_LOG_LEVEL: ${MQTTMON_LOG_LEVEL:-info}
+      MQTTMON_SECURE_COOKIE: ${MQTTMON_SECURE_COOKIE:-false}
+      MQTTMON_TRUST_PROXY: ${MQTTMON_TRUST_PROXY:-false}
+      # Other MQTTMON_* settings (docs/CONFIGURATION.md): add them here.
+    volumes:
+      - mqttmon-data:/data
+      - ./config:/config:ro
+    # Hardening: read-only root filesystem, no Linux capabilities, no privilege escalation.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  emulator:
+    profiles: ["demo"]
+    build: ./emulator
+    image: mqttmon-emulator:1.0.0
+    restart: unless-stopped
+    environment:
+      MQTT_HOST: broker
+      MQTT_USERNAME: sensors
+      MQTT_PASSWORD: ${SENSORS_PASSWORD:?set SENSORS_PASSWORD in .env}
+      EMU_INTERVAL: ${EMU_INTERVAL:-2}
+      EMU_DEVICES: ${EMU_DEVICES:-0}
+    depends_on:
+      broker:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  mqttmon-data:
