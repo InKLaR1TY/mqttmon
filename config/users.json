@@ -1,0 +1,19 @@
+{
+  "users": [
+    {
+      "username": "sensors",
+      "password": "${SENSORS_PASSWORD}",
+      "role": "device",
+      "acl": [
+        { "pattern": "sensors/#", "access": "readwrite" },
+        { "pattern": "commands/#", "access": "read" }
+      ]
+    },
+    {
+      "username": "dashboard",
+      "password": "${VIEWER_PASSWORD}",
+      "role": "viewer",
+      "acl": [{ "pattern": "sensors/#", "access": "read" }]
+    }
+  ]
+}
