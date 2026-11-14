@@ -1,0 +1,1 @@
+placeholder: the web panel is built by 'npm run build' in web/ (done automatically by the Dockerfile)
