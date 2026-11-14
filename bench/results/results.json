@@ -1,0 +1,4028 @@
+{
+  "env": {
+    "date": "2026-11-12T20:10:54",
+    "host_cpus": 16,
+    "host_mem_gib": 15.3,
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "os": "Docker Desktop",
+    "docker": "29.9.2",
+    "limits": "--cpus 2 --memory 1g --ulimit nofile=65536:65536",
+    "reps": 3,
+    "quick": false,
+    "other_containers": 4,
+    "note": "Mosquitto measured in the first run, mqttmon in the second (same host and limits)"
+  },
+  "brokers": {
+    "mosquitto": {
+      "title": "Eclipse Mosquitto 2.0.20",
+      "scenarios": {
+        "conns_1000": {
+          "title": "1 000 одновременных подключений",
+          "args": [
+            "-mode",
+            "conns",
+            "-conns",
+            "1000",
+            "-parallel",
+            "100",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.553,
+                "avg_ms": 13.348023,
+                "p50_ms": 5.355,
+                "p90_ms": 35.259,
+                "p99_ms": 56.028,
+                "p999_ms": 66.095,
+                "max_ms": 66.188
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 5.36 ms p99 56.03 ms",
+              "resources": {
+                "mem_max_mib": 8.1,
+                "mem_avg_mib": 7.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 1.0,
+                "mem_avg_mib": 1.0,
+                "cpu_avg_pct": 0.0,
+                "cpu_max_pct": 0.0,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.84,
+                "avg_ms": 14.576361,
+                "p50_ms": 5.233,
+                "p90_ms": 33.683,
+                "p99_ms": 36.252,
+                "p999_ms": 58.297,
+                "max_ms": 60.19
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 5.23 ms p99 36.25 ms",
+              "resources": {
+                "mem_max_mib": 7.6,
+                "mem_avg_mib": 6.7,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 1.3,
+                "mem_avg_mib": 1.3,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.599,
+                "avg_ms": 14.808374,
+                "p50_ms": 5.623,
+                "p90_ms": 37.177,
+                "p99_ms": 40.541,
+                "p999_ms": 62.766,
+                "max_ms": 62.779
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 5.62 ms p99 40.54 ms",
+              "resources": {
+                "mem_max_mib": 8.1,
+                "mem_avg_mib": 7.0,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 1.4,
+                "mem_avg_mib": 1.4,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "conns_5000": {
+          "title": "5 000 одновременных подключений",
+          "args": [
+            "-mode",
+            "conns",
+            "-conns",
+            "5000",
+            "-parallel",
+            "200",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.51,
+                "avg_ms": 28.9930044,
+                "p50_ms": 5.94,
+                "p90_ms": 27.536,
+                "p99_ms": 1010.378,
+                "p999_ms": 1034.056,
+                "max_ms": 1036.696
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.94 ms p99 1010.38 ms",
+              "resources": {
+                "mem_max_mib": 25.7,
+                "mem_avg_mib": 23.0,
+                "cpu_avg_pct": 4.7,
+                "cpu_max_pct": 24.1,
+                "samples": 9
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.0,
+                "cpu_max_pct": 0.0,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 1.328,
+                "avg_ms": 30.827543600000002,
+                "p50_ms": 6.576,
+                "p90_ms": 31.532,
+                "p99_ms": 1030.324,
+                "p999_ms": 1035.176,
+                "max_ms": 1035.512
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 6.58 ms p99 1030.32 ms",
+              "resources": {
+                "mem_max_mib": 25.7,
+                "mem_avg_mib": 23.0,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.7,
+                "samples": 9
+              },
+              "idle": {
+                "mem_max_mib": 1.4,
+                "mem_avg_mib": 1.4,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.806,
+                "avg_ms": 29.5422416,
+                "p50_ms": 5.993,
+                "p90_ms": 37.196,
+                "p99_ms": 1013.152,
+                "p999_ms": 1016.822,
+                "max_ms": 1025.545
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.99 ms p99 1013.15 ms",
+              "resources": {
+                "mem_max_mib": 25.5,
+                "mem_avg_mib": 22.7,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.6,
+                "samples": 9
+              },
+              "idle": {
+                "mem_max_mib": 1.0,
+                "mem_avg_mib": 1.0,
+                "cpu_avg_pct": 0.0,
+                "cpu_max_pct": 0.0,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "lat_q0": {
+          "title": "Задержка, QoS 0: 10 издателей × 100 сообщ/с, 10 подписчиков",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "10",
+            "-rate",
+            "100",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.181,
+                "avg_ms": 1.63475356,
+                "p50_ms": 1.617,
+                "p90_ms": 2.327,
+                "p99_ms": 2.951,
+                "p999_ms": 3.734,
+                "max_ms": 4.439
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.62 ms p99 2.95 ms",
+              "resources": {
+                "mem_max_mib": 3.7,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 11.8,
+                "cpu_max_pct": 13.6,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.0,
+                "mem_avg_mib": 1.0,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.199,
+                "avg_ms": 1.642813815,
+                "p50_ms": 1.615,
+                "p90_ms": 2.351,
+                "p99_ms": 3.014,
+                "p999_ms": 4.044,
+                "max_ms": 5.253
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.61 ms p99 3.01 ms",
+              "resources": {
+                "mem_max_mib": 3.5,
+                "mem_avg_mib": 2.9,
+                "cpu_avg_pct": 11.5,
+                "cpu_max_pct": 14.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.4,
+                "mem_avg_mib": 1.4,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.174,
+                "avg_ms": 1.633809735,
+                "p50_ms": 1.614,
+                "p90_ms": 2.345,
+                "p99_ms": 2.937,
+                "p999_ms": 3.388,
+                "max_ms": 4.059
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.61 ms p99 2.94 ms",
+              "resources": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 2.9,
+                "cpu_avg_pct": 11.5,
+                "cpu_max_pct": 14.3,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.5,
+                "mem_avg_mib": 1.5,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "lat_q1": {
+          "title": "Задержка, QoS 1: 10 издателей × 100 сообщ/с, 10 подписчиков",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "10",
+            "-rate",
+            "100",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.166,
+                "avg_ms": 1.781446075,
+                "p50_ms": 1.758,
+                "p90_ms": 2.557,
+                "p99_ms": 3.195,
+                "p999_ms": 3.669,
+                "max_ms": 4.507
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.76 ms p99 3.19 ms",
+              "resources": {
+                "mem_max_mib": 4.2,
+                "mem_avg_mib": 3.4,
+                "cpu_avg_pct": 16.8,
+                "cpu_max_pct": 20.5,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.6,
+                "mem_avg_mib": 1.6,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.16,
+                "avg_ms": 1.7391217200000002,
+                "p50_ms": 1.724,
+                "p90_ms": 2.518,
+                "p99_ms": 3.152,
+                "p999_ms": 3.85,
+                "max_ms": 4.878
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.72 ms p99 3.15 ms",
+              "resources": {
+                "mem_max_mib": 4.5,
+                "mem_avg_mib": 3.6,
+                "cpu_avg_pct": 16.5,
+                "cpu_max_pct": 20.0,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.159,
+                "avg_ms": 1.746643825,
+                "p50_ms": 1.73,
+                "p90_ms": 2.501,
+                "p99_ms": 3.165,
+                "p999_ms": 3.843,
+                "max_ms": 5.07
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.73 ms p99 3.17 ms",
+              "resources": {
+                "mem_max_mib": 4.3,
+                "mem_avg_mib": 3.5,
+                "cpu_avg_pct": 16.2,
+                "cpu_max_pct": 20.9,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.0,
+                "mem_avg_mib": 1.0,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "fanout_1000": {
+          "title": "Рассылка: 5 издателей × 10 сообщ/с, 1 000 подписчиков, QoS 0",
+          "args": [
+            "-pubs",
+            "5",
+            "-subs",
+            "1000",
+            "-rate",
+            "10",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 1083.496,
+                "avg_ms": 2942.931787636,
+                "p50_ms": 2923.226,
+                "p90_ms": 4034.972,
+                "p99_ms": 4569.828,
+                "p999_ms": 4632.224,
+                "max_ms": 4647.521
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 2923.23 ms p99 4569.83 ms",
+              "resources": {
+                "mem_max_mib": 8.1,
+                "mem_avg_mib": 7.2,
+                "cpu_avg_pct": 84.9,
+                "cpu_max_pct": 100.4,
+                "samples": 15
+              },
+              "idle": {
+                "mem_max_mib": 1.5,
+                "mem_avg_mib": 1.5,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 673.181,
+                "avg_ms": 2668.6559366,
+                "p50_ms": 2665.968,
+                "p90_ms": 3860.174,
+                "p99_ms": 4381.711,
+                "p999_ms": 4466.98,
+                "max_ms": 4485.944
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 2665.97 ms p99 4381.71 ms",
+              "resources": {
+                "mem_max_mib": 8.6,
+                "mem_avg_mib": 7.4,
+                "cpu_avg_pct": 85.9,
+                "cpu_max_pct": 99.2,
+                "samples": 15
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 636.517,
+                "avg_ms": 2570.043102961,
+                "p50_ms": 2569.132,
+                "p90_ms": 3730.371,
+                "p99_ms": 4260.052,
+                "p999_ms": 4317.498,
+                "max_ms": 4332.56
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 2569.13 ms p99 4260.05 ms",
+              "resources": {
+                "mem_max_mib": 8.1,
+                "mem_avg_mib": 7.3,
+                "cpu_avg_pct": 85.8,
+                "cpu_max_pct": 99.7,
+                "samples": 15
+              },
+              "idle": {
+                "mem_max_mib": 1.0,
+                "mem_avg_mib": 1.0,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "load_q1": {
+          "title": "Высокая устойчивая нагрузка, QoS 1: 10 издателей × 1 000 сообщ/с, 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "1000",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.038,
+                "avg_ms": 0.8227314175,
+                "p50_ms": 0.789,
+                "p90_ms": 1.426,
+                "p99_ms": 2.027,
+                "p999_ms": 2.596,
+                "max_ms": 3.942
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 0.79 ms p99 2.03 ms",
+              "resources": {
+                "mem_max_mib": 3.7,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 43.6,
+                "cpu_max_pct": 54.8,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.3,
+                "mem_avg_mib": 1.3,
+                "cpu_avg_pct": 0.0,
+                "cpu_max_pct": 0.0,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.049,
+                "avg_ms": 0.7968251925,
+                "p50_ms": 0.781,
+                "p90_ms": 1.371,
+                "p99_ms": 1.879,
+                "p999_ms": 2.401,
+                "max_ms": 4.124
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 0.78 ms p99 1.88 ms",
+              "resources": {
+                "mem_max_mib": 3.9,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 36.6,
+                "cpu_max_pct": 51.0,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.045,
+                "avg_ms": 0.8096010825,
+                "p50_ms": 0.782,
+                "p90_ms": 1.405,
+                "p99_ms": 2.058,
+                "p999_ms": 2.636,
+                "max_ms": 4.344
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 0.78 ms p99 2.06 ms",
+              "resources": {
+                "mem_max_mib": 3.5,
+                "mem_avg_mib": 3.0,
+                "cpu_avg_pct": 44.9,
+                "cpu_max_pct": 55.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "thr_q0": {
+          "title": "Насыщение, QoS 0: 10 издателей без ограничения скорости, 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "0",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1344293,
+              "expected_deliveries": 2688586,
+              "received": 2688586,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 89619.53333333334,
+              "delivery_rate": 179239.06666666668,
+              "latency": {
+                "samples": 2688586,
+                "min_ms": 2380.51,
+                "avg_ms": 3897.258280188917,
+                "p50_ms": 3902.018,
+                "p90_ms": 4697.838,
+                "p99_ms": 5055.654,
+                "p999_ms": 5227.347,
+                "max_ms": 5319.288
+              },
+              "stderr": "published 1344293 (89620/s), delivered 2688586 of 2688586 (179239/s), loss 0.000%, latency p50 3902.02 ms p99 5055.65 ms",
+              "resources": {
+                "mem_max_mib": 15.6,
+                "mem_avg_mib": 12.0,
+                "cpu_avg_pct": 84.3,
+                "cpu_max_pct": 100.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.7,
+                "mem_avg_mib": 1.7,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1361105,
+              "expected_deliveries": 2722210,
+              "received": 2722210,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 90740.33333333333,
+              "delivery_rate": 181480.66666666666,
+              "latency": {
+                "samples": 2722210,
+                "min_ms": 2908.482,
+                "avg_ms": 4140.95144049908,
+                "p50_ms": 4088.171,
+                "p90_ms": 4822.723,
+                "p99_ms": 5788.419,
+                "p999_ms": 6062.634,
+                "max_ms": 6133.044
+              },
+              "stderr": "published 1361105 (90740/s), delivered 2722210 of 2722210 (181481/s), loss 0.000%, latency p50 4088.17 ms p99 5788.42 ms",
+              "resources": {
+                "mem_max_mib": 15.7,
+                "mem_avg_mib": 12.6,
+                "cpu_avg_pct": 84.2,
+                "cpu_max_pct": 100.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1347483,
+              "expected_deliveries": 2694966,
+              "received": 2694966,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 89832.2,
+              "delivery_rate": 179664.4,
+              "latency": {
+                "samples": 2694966,
+                "min_ms": 2207.376,
+                "avg_ms": 3917.5015791709434,
+                "p50_ms": 3876.245,
+                "p90_ms": 4867.478,
+                "p99_ms": 5704.83,
+                "p999_ms": 5934.226,
+                "max_ms": 6008.287
+              },
+              "stderr": "published 1347483 (89832/s), delivered 2694966 of 2694966 (179664/s), loss 0.000%, latency p50 3876.24 ms p99 5704.83 ms",
+              "resources": {
+                "mem_max_mib": 13.6,
+                "mem_avg_mib": 10.7,
+                "cpu_avg_pct": 84.1,
+                "cpu_max_pct": 100.6,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.3,
+                "mem_avg_mib": 1.3,
+                "cpu_avg_pct": 0.0,
+                "cpu_max_pct": 0.0,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "thr_q1": {
+          "title": "Насыщение, QoS 1: 10 издателей без ограничения скорости (окно 64), 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "0",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 603363,
+              "expected_deliveries": 1206726,
+              "received": 120466,
+              "loss_pct": 90.0171207051145,
+              "duplicates": 0,
+              "publish_rate": 40224.2,
+              "delivery_rate": 8031.066666666667,
+              "latency": {
+                "samples": 120466,
+                "min_ms": 38.988,
+                "avg_ms": 267.8357000066409,
+                "p50_ms": 269.124,
+                "p90_ms": 286.593,
+                "p99_ms": 299.971,
+                "p999_ms": 305.958,
+                "max_ms": 310.566
+              },
+              "stderr": "published 603363 (40224/s), delivered 120466 of 1206726 (8031/s), loss 90.017%, latency p50 269.12 ms p99 299.97 ms",
+              "resources": {
+                "mem_max_mib": 4.2,
+                "mem_avg_mib": 3.5,
+                "cpu_avg_pct": 68.2,
+                "cpu_max_pct": 99.2,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.5,
+                "mem_avg_mib": 1.5,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 606758,
+              "expected_deliveries": 1213516,
+              "received": 121146,
+              "loss_pct": 90.01694250426034,
+              "duplicates": 0,
+              "publish_rate": 40450.53333333333,
+              "delivery_rate": 8076.4,
+              "latency": {
+                "samples": 121146,
+                "min_ms": 45.347,
+                "avg_ms": 266.53452379773165,
+                "p50_ms": 266.84,
+                "p90_ms": 284.132,
+                "p99_ms": 317.353,
+                "p999_ms": 323.342,
+                "max_ms": 326.117
+              },
+              "stderr": "published 606758 (40451/s), delivered 121146 of 1213516 (8076/s), loss 90.017%, latency p50 266.84 ms p99 317.35 ms",
+              "resources": {
+                "mem_max_mib": 4.3,
+                "mem_avg_mib": 3.4,
+                "cpu_avg_pct": 68.4,
+                "cpu_max_pct": 99.6,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 614316,
+              "expected_deliveries": 1228632,
+              "received": 122622,
+              "loss_pct": 90.01963159025648,
+              "duplicates": 0,
+              "publish_rate": 40954.4,
+              "delivery_rate": 8174.8,
+              "latency": {
+                "samples": 122622,
+                "min_ms": 47.946,
+                "avg_ms": 263.2592426318279,
+                "p50_ms": 263.465,
+                "p90_ms": 285.16,
+                "p99_ms": 303.155,
+                "p999_ms": 310.081,
+                "max_ms": 311.977
+              },
+              "stderr": "published 614316 (40954/s), delivered 122622 of 1228632 (8175/s), loss 90.020%, latency p50 263.46 ms p99 303.15 ms",
+              "resources": {
+                "mem_max_mib": 4.3,
+                "mem_avg_mib": 3.5,
+                "cpu_avg_pct": 68.1,
+                "cpu_max_pct": 99.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 1.2,
+                "mem_avg_mib": 1.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "mqttmon": {
+      "title": "mqttmon 1.0.0 (история выкл.)",
+      "scenarios": {
+        "conns_1000": {
+          "title": "1 000 одновременных подключений",
+          "args": [
+            "-mode",
+            "conns",
+            "-conns",
+            "1000",
+            "-parallel",
+            "100",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.467,
+                "avg_ms": 13.063904,
+                "p50_ms": 4.817,
+                "p90_ms": 33.712,
+                "p99_ms": 62.57,
+                "p999_ms": 66.274,
+                "max_ms": 70.041
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 4.82 ms p99 62.57 ms",
+              "resources": {
+                "mem_max_mib": 22.7,
+                "mem_avg_mib": 20.1,
+                "cpu_avg_pct": 1.2,
+                "cpu_max_pct": 8.4,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.6,
+                "mem_avg_mib": 3.6,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.887,
+                "avg_ms": 11.519771,
+                "p50_ms": 5.911,
+                "p90_ms": 24.426,
+                "p99_ms": 43.108,
+                "p999_ms": 45.438,
+                "max_ms": 45.878
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 5.91 ms p99 43.11 ms",
+              "resources": {
+                "mem_max_mib": 22.6,
+                "mem_avg_mib": 19.8,
+                "cpu_avg_pct": 1.1,
+                "cpu_max_pct": 7.9,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 3.3,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.453,
+                "avg_ms": 11.796314,
+                "p50_ms": 4.579,
+                "p90_ms": 29.474,
+                "p99_ms": 56.947,
+                "p999_ms": 58.936,
+                "max_ms": 59.119
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 4.58 ms p99 56.95 ms",
+              "resources": {
+                "mem_max_mib": 22.8,
+                "mem_avg_mib": 22.7,
+                "cpu_avg_pct": 2.0,
+                "cpu_max_pct": 14.9,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "conns_5000": {
+          "title": "5 000 одновременных подключений",
+          "args": [
+            "-mode",
+            "conns",
+            "-conns",
+            "5000",
+            "-parallel",
+            "200",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.54,
+                "avg_ms": 12.999377599999999,
+                "p50_ms": 5.524,
+                "p90_ms": 37.342,
+                "p99_ms": 71.167,
+                "p999_ms": 71.956,
+                "max_ms": 72.148
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.52 ms p99 71.17 ms",
+              "resources": {
+                "mem_max_mib": 81.9,
+                "mem_avg_mib": 71.9,
+                "cpu_avg_pct": 1.1,
+                "cpu_max_pct": 7.8,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.1,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.362,
+                "avg_ms": 13.779166,
+                "p50_ms": 5.928,
+                "p90_ms": 33.668,
+                "p99_ms": 86.606,
+                "p999_ms": 121.882,
+                "max_ms": 127.17
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.93 ms p99 86.61 ms",
+              "resources": {
+                "mem_max_mib": 82.4,
+                "mem_avg_mib": 72.4,
+                "cpu_avg_pct": 1.2,
+                "cpu_max_pct": 8.3,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.529,
+                "avg_ms": 13.4870234,
+                "p50_ms": 5.524,
+                "p90_ms": 32.532,
+                "p99_ms": 81.643,
+                "p999_ms": 103.698,
+                "max_ms": 104.161
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.52 ms p99 81.64 ms",
+              "resources": {
+                "mem_max_mib": 82.5,
+                "mem_avg_mib": 71.4,
+                "cpu_avg_pct": 3.4,
+                "cpu_max_pct": 21.8,
+                "samples": 9
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "lat_q0": {
+          "title": "Задержка, QoS 0: 10 издателей × 100 сообщ/с, 10 подписчиков",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "10",
+            "-rate",
+            "100",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.309,
+                "avg_ms": 1.33848845,
+                "p50_ms": 1.349,
+                "p90_ms": 1.787,
+                "p99_ms": 2.128,
+                "p999_ms": 2.946,
+                "max_ms": 3.214
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.35 ms p99 2.13 ms",
+              "resources": {
+                "mem_max_mib": 11.7,
+                "mem_avg_mib": 9.6,
+                "cpu_avg_pct": 18.9,
+                "cpu_max_pct": 22.0,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 3.3,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.297,
+                "avg_ms": 1.343862435,
+                "p50_ms": 1.356,
+                "p90_ms": 1.783,
+                "p99_ms": 2.1,
+                "p999_ms": 2.782,
+                "max_ms": 3.794
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.36 ms p99 2.10 ms",
+              "resources": {
+                "mem_max_mib": 11.3,
+                "mem_avg_mib": 9.3,
+                "cpu_avg_pct": 19.6,
+                "cpu_max_pct": 23.3,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.8,
+                "mem_avg_mib": 2.8,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.299,
+                "avg_ms": 1.35673223,
+                "p50_ms": 1.385,
+                "p90_ms": 1.777,
+                "p99_ms": 2.155,
+                "p999_ms": 2.941,
+                "max_ms": 3.352
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.39 ms p99 2.15 ms",
+              "resources": {
+                "mem_max_mib": 10.6,
+                "mem_avg_mib": 9.1,
+                "cpu_avg_pct": 19.5,
+                "cpu_max_pct": 24.0,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.8,
+                "mem_avg_mib": 2.8,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "lat_q1": {
+          "title": "Задержка, QoS 1: 10 издателей × 100 сообщ/с, 10 подписчиков",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "10",
+            "-rate",
+            "100",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.246,
+                "avg_ms": 1.441544175,
+                "p50_ms": 1.458,
+                "p90_ms": 1.921,
+                "p99_ms": 2.363,
+                "p999_ms": 3.183,
+                "max_ms": 4.971
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.46 ms p99 2.36 ms",
+              "resources": {
+                "mem_max_mib": 12.1,
+                "mem_avg_mib": 10.1,
+                "cpu_avg_pct": 34.4,
+                "cpu_max_pct": 42.3,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.5,
+                "mem_avg_mib": 3.5,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.267,
+                "avg_ms": 1.4484393150000001,
+                "p50_ms": 1.464,
+                "p90_ms": 1.928,
+                "p99_ms": 2.353,
+                "p999_ms": 3.415,
+                "max_ms": 4.625
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.46 ms p99 2.35 ms",
+              "resources": {
+                "mem_max_mib": 11.9,
+                "mem_avg_mib": 10.1,
+                "cpu_avg_pct": 33.0,
+                "cpu_max_pct": 39.9,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 3.3,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.33,
+                "avg_ms": 1.430053915,
+                "p50_ms": 1.431,
+                "p90_ms": 1.914,
+                "p99_ms": 2.339,
+                "p999_ms": 3.397,
+                "max_ms": 4.151
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.43 ms p99 2.34 ms",
+              "resources": {
+                "mem_max_mib": 12.4,
+                "mem_avg_mib": 10.3,
+                "cpu_avg_pct": 35.2,
+                "cpu_max_pct": 48.8,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.7,
+                "mem_avg_mib": 2.7,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "fanout_1000": {
+          "title": "Рассылка: 5 издателей × 10 сообщ/с, 1 000 подписчиков, QoS 0",
+          "args": [
+            "-pubs",
+            "5",
+            "-subs",
+            "1000",
+            "-rate",
+            "10",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 0.805,
+                "avg_ms": 5.5790544440000005,
+                "p50_ms": 5.159,
+                "p90_ms": 8.504,
+                "p99_ms": 13.953,
+                "p999_ms": 20.082,
+                "max_ms": 21.612
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 5.16 ms p99 13.95 ms",
+              "resources": {
+                "mem_max_mib": 34.5,
+                "mem_avg_mib": 29.8,
+                "cpu_avg_pct": 33.2,
+                "cpu_max_pct": 72.7,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.6,
+                "mem_avg_mib": 2.6,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 0.78,
+                "avg_ms": 5.609399976,
+                "p50_ms": 5.222,
+                "p90_ms": 8.552,
+                "p99_ms": 14.453,
+                "p999_ms": 19.078,
+                "max_ms": 20.294
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 5.22 ms p99 14.45 ms",
+              "resources": {
+                "mem_max_mib": 34.9,
+                "mem_avg_mib": 29.2,
+                "cpu_avg_pct": 32.9,
+                "cpu_max_pct": 39.7,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 0.77,
+                "avg_ms": 5.382141504,
+                "p50_ms": 5.108,
+                "p90_ms": 8.254,
+                "p99_ms": 14.979,
+                "p999_ms": 22.47,
+                "max_ms": 27.147
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 5.11 ms p99 14.98 ms",
+              "resources": {
+                "mem_max_mib": 33.3,
+                "mem_avg_mib": 29.1,
+                "cpu_avg_pct": 32.6,
+                "cpu_max_pct": 46.3,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.7,
+                "mem_avg_mib": 2.7,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "load_q1": {
+          "title": "Высокая устойчивая нагрузка, QoS 1: 10 издателей × 1 000 сообщ/с, 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "1000",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.065,
+                "avg_ms": 0.9032025725,
+                "p50_ms": 0.839,
+                "p90_ms": 1.459,
+                "p99_ms": 1.907,
+                "p999_ms": 6.885,
+                "max_ms": 26.382
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 0.84 ms p99 1.91 ms",
+              "resources": {
+                "mem_max_mib": 12.5,
+                "mem_avg_mib": 10.7,
+                "cpu_avg_pct": 146.6,
+                "cpu_max_pct": 176.5,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.1,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.073,
+                "avg_ms": 0.8842904075,
+                "p50_ms": 0.831,
+                "p90_ms": 1.443,
+                "p99_ms": 1.866,
+                "p999_ms": 2.933,
+                "max_ms": 10.676
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 0.83 ms p99 1.87 ms",
+              "resources": {
+                "mem_max_mib": 12.4,
+                "mem_avg_mib": 10.4,
+                "cpu_avg_pct": 144.8,
+                "cpu_max_pct": 175.2,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.0,
+                "mem_avg_mib": 3.0,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.065,
+                "avg_ms": 0.88108574,
+                "p50_ms": 0.83,
+                "p90_ms": 1.444,
+                "p99_ms": 1.858,
+                "p999_ms": 2.712,
+                "max_ms": 6.829
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 0.83 ms p99 1.86 ms",
+              "resources": {
+                "mem_max_mib": 12.7,
+                "mem_avg_mib": 10.5,
+                "cpu_avg_pct": 136.8,
+                "cpu_max_pct": 169.8,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.1,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "thr_q0": {
+          "title": "Насыщение, QoS 0: 10 издателей без ограничения скорости, 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "0",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 4470244,
+              "expected_deliveries": 8940488,
+              "received": 8834786,
+              "loss_pct": 1.1822844569558177,
+              "duplicates": 0,
+              "publish_rate": 298016.26666666666,
+              "delivery_rate": 588985.7333333333,
+              "latency": {
+                "samples": 4000000,
+                "min_ms": 597.629,
+                "avg_ms": 1820.9520137235002,
+                "p50_ms": 1991.817,
+                "p90_ms": 2564.435,
+                "p99_ms": 3152.774,
+                "p999_ms": 3261.921,
+                "max_ms": 3343.998
+              },
+              "stderr": "published 4470244 (298016/s), delivered 8834786 of 8940488 (588986/s), loss 1.182%, latency p50 1991.82 ms p99 3152.77 ms",
+              "resources": {
+                "mem_max_mib": 23.3,
+                "mem_avg_mib": 17.4,
+                "cpu_avg_pct": 142.9,
+                "cpu_max_pct": 202.9,
+                "samples": 14
+              },
+              "idle": {
+                "mem_max_mib": 3.4,
+                "mem_avg_mib": 3.4,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 4373695,
+              "expected_deliveries": 8747390,
+              "received": 8675311,
+              "loss_pct": 0.8240057891553909,
+              "duplicates": 0,
+              "publish_rate": 291579.6666666667,
+              "delivery_rate": 578354.0666666667,
+              "latency": {
+                "samples": 4000000,
+                "min_ms": 101.59,
+                "avg_ms": 1438.1265926737499,
+                "p50_ms": 1657.984,
+                "p90_ms": 2468.756,
+                "p99_ms": 3252.854,
+                "p999_ms": 3460.265,
+                "max_ms": 3541.479
+              },
+              "stderr": "published 4373695 (291580/s), delivered 8675311 of 8747390 (578354/s), loss 0.824%, latency p50 1657.98 ms p99 3252.85 ms",
+              "resources": {
+                "mem_max_mib": 20.6,
+                "mem_avg_mib": 15.0,
+                "cpu_avg_pct": 136.3,
+                "cpu_max_pct": 201.1,
+                "samples": 14
+              },
+              "idle": {
+                "mem_max_mib": 3.0,
+                "mem_avg_mib": 3.0,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 4376434,
+              "expected_deliveries": 8752868,
+              "received": 8676320,
+              "loss_pct": 0.874547633986944,
+              "duplicates": 0,
+              "publish_rate": 291762.26666666666,
+              "delivery_rate": 578421.3333333334,
+              "latency": {
+                "samples": 4000000,
+                "min_ms": 602.373,
+                "avg_ms": 1589.3222795655001,
+                "p50_ms": 1404.604,
+                "p90_ms": 2571.242,
+                "p99_ms": 2972.827,
+                "p999_ms": 3062.717,
+                "max_ms": 3086.294
+              },
+              "stderr": "published 4376434 (291762/s), delivered 8676320 of 8752868 (578421/s), loss 0.875%, latency p50 1404.60 ms p99 2972.83 ms",
+              "resources": {
+                "mem_max_mib": 22.0,
+                "mem_avg_mib": 16.3,
+                "cpu_avg_pct": 137.6,
+                "cpu_max_pct": 201.8,
+                "samples": 14
+              },
+              "idle": {
+                "mem_max_mib": 3.0,
+                "mem_avg_mib": 3.0,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "thr_q1": {
+          "title": "Насыщение, QoS 1: 10 издателей без ограничения скорости (окно 64), 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "0",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1876497,
+              "expected_deliveries": 3752994,
+              "received": 447625,
+              "loss_pct": 88.07285596513077,
+              "duplicates": 0,
+              "publish_rate": 125099.8,
+              "delivery_rate": 29841.666666666668,
+              "latency": {
+                "samples": 447625,
+                "min_ms": 1.85,
+                "avg_ms": 12.23371349232058,
+                "p50_ms": 5.76,
+                "p90_ms": 52.53,
+                "p99_ms": 63.256,
+                "p999_ms": 74.786,
+                "max_ms": 80.393
+              },
+              "stderr": "published 1876497 (125100/s), delivered 447625 of 3752994 (29842/s), loss 88.073%, latency p50 5.76 ms p99 63.26 ms",
+              "resources": {
+                "mem_max_mib": 12.0,
+                "mem_avg_mib": 10.1,
+                "cpu_avg_pct": 142.5,
+                "cpu_max_pct": 209.9,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.4,
+                "mem_avg_mib": 3.4,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1869640,
+              "expected_deliveries": 3739280,
+              "received": 451466,
+              "loss_pct": 87.92639224663571,
+              "duplicates": 0,
+              "publish_rate": 124642.66666666667,
+              "delivery_rate": 30097.733333333334,
+              "latency": {
+                "samples": 451466,
+                "min_ms": 1.559,
+                "avg_ms": 12.364458470848303,
+                "p50_ms": 5.844,
+                "p90_ms": 52.998,
+                "p99_ms": 62.162,
+                "p999_ms": 75.935,
+                "max_ms": 82.454
+              },
+              "stderr": "published 1869640 (124643/s), delivered 451466 of 3739280 (30098/s), loss 87.926%, latency p50 5.84 ms p99 62.16 ms",
+              "resources": {
+                "mem_max_mib": 12.5,
+                "mem_avg_mib": 10.5,
+                "cpu_avg_pct": 142.5,
+                "cpu_max_pct": 208.6,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.0,
+                "mem_avg_mib": 3.0,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1861940,
+              "expected_deliveries": 3723880,
+              "received": 447315,
+              "loss_pct": 87.98793194195301,
+              "duplicates": 0,
+              "publish_rate": 124129.33333333333,
+              "delivery_rate": 29821,
+              "latency": {
+                "samples": 447315,
+                "min_ms": 1.584,
+                "avg_ms": 12.110790353553982,
+                "p50_ms": 5.804,
+                "p90_ms": 52.12,
+                "p99_ms": 62.269,
+                "p999_ms": 68.02,
+                "max_ms": 73.238
+              },
+              "stderr": "published 1861940 (124129/s), delivered 447315 of 3723880 (29821/s), loss 87.988%, latency p50 5.80 ms p99 62.27 ms",
+              "resources": {
+                "mem_max_mib": 11.9,
+                "mem_avg_mib": 10.0,
+                "cpu_avg_pct": 143.2,
+                "cpu_max_pct": 209.7,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.6,
+                "mem_avg_mib": 2.6,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        }
+      }
+    },
+    "mqttmon-store": {
+      "title": "mqttmon 1.0.0 (история вкл., SQLite)",
+      "scenarios": {
+        "conns_1000": {
+          "title": "1 000 одновременных подключений",
+          "args": [
+            "-mode",
+            "conns",
+            "-conns",
+            "1000",
+            "-parallel",
+            "100",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.514,
+                "avg_ms": 11.379259,
+                "p50_ms": 3.919,
+                "p90_ms": 31.829,
+                "p99_ms": 45.044,
+                "p999_ms": 49.689,
+                "max_ms": 50.381
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 3.92 ms p99 45.04 ms",
+              "resources": {
+                "mem_max_mib": 22.6,
+                "mem_avg_mib": 20.1,
+                "cpu_avg_pct": 1.2,
+                "cpu_max_pct": 8.1,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.0,
+                "mem_avg_mib": 3.0,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.793,
+                "avg_ms": 12.8885,
+                "p50_ms": 5.033,
+                "p90_ms": 31.151,
+                "p99_ms": 58.522,
+                "p999_ms": 60.465,
+                "max_ms": 60.507
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 5.03 ms p99 58.52 ms",
+              "resources": {
+                "mem_max_mib": 21.9,
+                "mem_avg_mib": 19.5,
+                "cpu_avg_pct": 1.1,
+                "cpu_max_pct": 8.0,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.7,
+                "mem_avg_mib": 3.7,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 1000,
+              "connect_latency": {
+                "samples": 1000,
+                "min_ms": 0.556,
+                "avg_ms": 13.159158,
+                "p50_ms": 4.686,
+                "p90_ms": 34.565,
+                "p99_ms": 64.715,
+                "p999_ms": 65.011,
+                "max_ms": 65.013
+              },
+              "connections_alive_at_end": 1000,
+              "stderr": "connected 1000, failed 0; holding for 15s\nalive at end 1000; connect p50 4.69 ms p99 64.72 ms",
+              "resources": {
+                "mem_max_mib": 22.1,
+                "mem_avg_mib": 19.6,
+                "cpu_avg_pct": 1.2,
+                "cpu_max_pct": 8.8,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.1,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "conns_5000": {
+          "title": "5 000 одновременных подключений",
+          "args": [
+            "-mode",
+            "conns",
+            "-conns",
+            "5000",
+            "-parallel",
+            "200",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.517,
+                "avg_ms": 13.0902144,
+                "p50_ms": 5.651,
+                "p90_ms": 34.708,
+                "p99_ms": 71.475,
+                "p999_ms": 96.52,
+                "max_ms": 129.291
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.65 ms p99 71.47 ms",
+              "resources": {
+                "mem_max_mib": 81.7,
+                "mem_avg_mib": 71.9,
+                "cpu_avg_pct": 1.1,
+                "cpu_max_pct": 8.1,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 3.3,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.625,
+                "avg_ms": 14.390799000000001,
+                "p50_ms": 6.767,
+                "p90_ms": 32.217,
+                "p99_ms": 84.406,
+                "p999_ms": 85.708,
+                "max_ms": 88.229
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 6.77 ms p99 84.41 ms",
+              "resources": {
+                "mem_max_mib": 82.8,
+                "mem_avg_mib": 72.7,
+                "cpu_avg_pct": 1.2,
+                "cpu_max_pct": 8.1,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 2.9,
+                "mem_avg_mib": 2.9,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "conns",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 5000,
+                "parallel": 200,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 0,
+              "expected_deliveries": 0,
+              "received": 0,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 0,
+              "delivery_rate": 0,
+              "connect_ok": 5000,
+              "connect_latency": {
+                "samples": 5000,
+                "min_ms": 0.427,
+                "avg_ms": 11.2471956,
+                "p50_ms": 5.761,
+                "p90_ms": 26.829,
+                "p99_ms": 55.321,
+                "p999_ms": 79.347,
+                "max_ms": 83.972
+              },
+              "connections_alive_at_end": 5000,
+              "stderr": "connected 5000, failed 0; holding for 15s\nalive at end 5000; connect p50 5.76 ms p99 55.32 ms",
+              "resources": {
+                "mem_max_mib": 82.8,
+                "mem_avg_mib": 72.7,
+                "cpu_avg_pct": 1.2,
+                "cpu_max_pct": 8.9,
+                "samples": 8
+              },
+              "idle": {
+                "mem_max_mib": 3.5,
+                "mem_avg_mib": 3.5,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "lat_q0": {
+          "title": "Задержка, QoS 0: 10 издателей × 100 сообщ/с, 10 подписчиков",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "10",
+            "-rate",
+            "100",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.286,
+                "avg_ms": 1.352398825,
+                "p50_ms": 1.378,
+                "p90_ms": 1.793,
+                "p99_ms": 2.173,
+                "p999_ms": 3.372,
+                "max_ms": 4.459
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.38 ms p99 2.17 ms",
+              "resources": {
+                "mem_max_mib": 18.7,
+                "mem_avg_mib": 14.6,
+                "cpu_avg_pct": 22.6,
+                "cpu_max_pct": 26.7,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.1,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.311,
+                "avg_ms": 1.3440443,
+                "p50_ms": 1.353,
+                "p90_ms": 1.75,
+                "p99_ms": 2.11,
+                "p999_ms": 3.28,
+                "max_ms": 3.933
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.35 ms p99 2.11 ms",
+              "resources": {
+                "mem_max_mib": 19.9,
+                "mem_avg_mib": 14.8,
+                "cpu_avg_pct": 23.1,
+                "cpu_max_pct": 27.9,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.9,
+                "mem_avg_mib": 2.9,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.289,
+                "avg_ms": 1.349895035,
+                "p50_ms": 1.366,
+                "p90_ms": 1.775,
+                "p99_ms": 2.173,
+                "p999_ms": 2.996,
+                "max_ms": 3.709
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.37 ms p99 2.17 ms",
+              "resources": {
+                "mem_max_mib": 19.1,
+                "mem_avg_mib": 14.7,
+                "cpu_avg_pct": 23.2,
+                "cpu_max_pct": 28.8,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 3.3,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "lat_q1": {
+          "title": "Задержка, QoS 1: 10 издателей × 100 сообщ/с, 10 подписчиков",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "10",
+            "-rate",
+            "100",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.284,
+                "avg_ms": 1.431294195,
+                "p50_ms": 1.438,
+                "p90_ms": 1.927,
+                "p99_ms": 2.378,
+                "p999_ms": 3.165,
+                "max_ms": 4.099
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.44 ms p99 2.38 ms",
+              "resources": {
+                "mem_max_mib": 20.5,
+                "mem_avg_mib": 15.1,
+                "cpu_avg_pct": 37.0,
+                "cpu_max_pct": 44.2,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.321,
+                "avg_ms": 1.433426275,
+                "p50_ms": 1.442,
+                "p90_ms": 1.908,
+                "p99_ms": 2.264,
+                "p999_ms": 2.681,
+                "max_ms": 3.625
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.44 ms p99 2.26 ms",
+              "resources": {
+                "mem_max_mib": 20.3,
+                "mem_avg_mib": 15.1,
+                "cpu_avg_pct": 38.7,
+                "cpu_max_pct": 47.0,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.4,
+                "mem_avg_mib": 3.4,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 10,
+                "rate_per_pub": 100,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 20000,
+              "expected_deliveries": 200000,
+              "received": 200000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 1000,
+              "delivery_rate": 10000,
+              "latency": {
+                "samples": 200000,
+                "min_ms": 0.321,
+                "avg_ms": 1.43315335,
+                "p50_ms": 1.44,
+                "p90_ms": 1.916,
+                "p99_ms": 2.302,
+                "p999_ms": 3.341,
+                "max_ms": 4.315
+              },
+              "stderr": "published 20000 (1000/s), delivered 200000 of 200000 (10000/s), loss 0.000%, latency p50 1.44 ms p99 2.30 ms",
+              "resources": {
+                "mem_max_mib": 20.6,
+                "mem_avg_mib": 15.6,
+                "cpu_avg_pct": 37.2,
+                "cpu_max_pct": 51.3,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.9,
+                "mem_avg_mib": 2.9,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "fanout_1000": {
+          "title": "Рассылка: 5 издателей × 10 сообщ/с, 1 000 подписчиков, QoS 0",
+          "args": [
+            "-pubs",
+            "5",
+            "-subs",
+            "1000",
+            "-rate",
+            "10",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 0.732,
+                "avg_ms": 5.476806367999999,
+                "p50_ms": 5.086,
+                "p90_ms": 8.409,
+                "p99_ms": 14.713,
+                "p999_ms": 19.23,
+                "max_ms": 20.56
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 5.09 ms p99 14.71 ms",
+              "resources": {
+                "mem_max_mib": 35.7,
+                "mem_avg_mib": 30.6,
+                "cpu_avg_pct": 34.0,
+                "cpu_max_pct": 83.4,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.7,
+                "mem_avg_mib": 2.7,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 0.707,
+                "avg_ms": 5.2547324280000005,
+                "p50_ms": 5.043,
+                "p90_ms": 7.885,
+                "p99_ms": 12.364,
+                "p999_ms": 22.604,
+                "max_ms": 23.474
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 5.04 ms p99 12.36 ms",
+              "resources": {
+                "mem_max_mib": 34.8,
+                "mem_avg_mib": 29.6,
+                "cpu_avg_pct": 31.9,
+                "cpu_max_pct": 41.7,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 5,
+                "subs": 1000,
+                "rate_per_pub": 10,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1000,
+              "expected_deliveries": 1000000,
+              "received": 1000000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 50,
+              "delivery_rate": 50000,
+              "latency": {
+                "samples": 1000000,
+                "min_ms": 0.645,
+                "avg_ms": 5.4004201819999995,
+                "p50_ms": 5.079,
+                "p90_ms": 8.168,
+                "p99_ms": 15.544,
+                "p999_ms": 23.302,
+                "max_ms": 25.522
+              },
+              "stderr": "published 1000 (50/s), delivered 1000000 of 1000000 (50000/s), loss 0.000%, latency p50 5.08 ms p99 15.54 ms",
+              "resources": {
+                "mem_max_mib": 33.8,
+                "mem_avg_mib": 29.3,
+                "cpu_avg_pct": 34.0,
+                "cpu_max_pct": 49.6,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "load_q1": {
+          "title": "Высокая устойчивая нагрузка, QoS 1: 10 издателей × 1 000 сообщ/с, 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "1000",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "20s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.078,
+                "avg_ms": 4.9419101975,
+                "p50_ms": 1.169,
+                "p90_ms": 18.221,
+                "p99_ms": 30.715,
+                "p999_ms": 43.182,
+                "max_ms": 56.487
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 1.17 ms p99 30.71 ms",
+              "resources": {
+                "mem_max_mib": 26.1,
+                "mem_avg_mib": 21.1,
+                "cpu_avg_pct": 173.2,
+                "cpu_max_pct": 207.8,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.3,
+                "mem_avg_mib": 3.3,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.08,
+                "avg_ms": 5.16940739,
+                "p50_ms": 1.182,
+                "p90_ms": 18.98,
+                "p99_ms": 31.753,
+                "p999_ms": 42.939,
+                "max_ms": 55.809
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 1.18 ms p99 31.75 ms",
+              "resources": {
+                "mem_max_mib": 26.8,
+                "mem_avg_mib": 21.1,
+                "cpu_avg_pct": 174.2,
+                "cpu_max_pct": 209.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.8,
+                "mem_avg_mib": 3.8,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 1000,
+                "duration_ns": 20000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 200000,
+              "expected_deliveries": 400000,
+              "received": 400000,
+              "loss_pct": 0,
+              "duplicates": 0,
+              "publish_rate": 10000,
+              "delivery_rate": 20000,
+              "latency": {
+                "samples": 400000,
+                "min_ms": 0.072,
+                "avg_ms": 5.02489163,
+                "p50_ms": 1.174,
+                "p90_ms": 18.488,
+                "p99_ms": 31.113,
+                "p999_ms": 40.029,
+                "max_ms": 48.428
+              },
+              "stderr": "published 200000 (10000/s), delivered 400000 of 400000 (20000/s), loss 0.000%, latency p50 1.17 ms p99 31.11 ms",
+              "resources": {
+                "mem_max_mib": 25.9,
+                "mem_avg_mib": 20.9,
+                "cpu_avg_pct": 175.3,
+                "cpu_max_pct": 210.9,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.2,
+                "mem_avg_mib": 3.2,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "thr_q0": {
+          "title": "Насыщение, QoS 0: 10 издателей без ограничения скорости, 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "0",
+            "-qos",
+            "0",
+            "-size",
+            "64",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 3896200,
+              "expected_deliveries": 7792400,
+              "received": 7448558,
+              "loss_pct": 4.412530157589445,
+              "duplicates": 0,
+              "publish_rate": 259746.66666666666,
+              "delivery_rate": 496570.5333333333,
+              "latency": {
+                "samples": 4000000,
+                "min_ms": 517.203,
+                "avg_ms": 2198.879427542,
+                "p50_ms": 2183.234,
+                "p90_ms": 3172.009,
+                "p99_ms": 3672.35,
+                "p999_ms": 3857.545,
+                "max_ms": 3881.157
+              },
+              "stderr": "published 3896200 (259747/s), delivered 7448558 of 7792400 (496571/s), loss 4.413%, latency p50 2183.23 ms p99 3672.35 ms",
+              "resources": {
+                "mem_max_mib": 57.3,
+                "mem_avg_mib": 42.8,
+                "cpu_avg_pct": 150.6,
+                "cpu_max_pct": 204.3,
+                "samples": 14
+              },
+              "idle": {
+                "mem_max_mib": 3.4,
+                "mem_avg_mib": 3.4,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 3995670,
+              "expected_deliveries": 7991340,
+              "received": 7594877,
+              "loss_pct": 4.961157953484651,
+              "duplicates": 0,
+              "publish_rate": 266378,
+              "delivery_rate": 506325.13333333336,
+              "latency": {
+                "samples": 4000000,
+                "min_ms": 308.311,
+                "avg_ms": 1591.3010625375,
+                "p50_ms": 1661.207,
+                "p90_ms": 2682.183,
+                "p99_ms": 3178.273,
+                "p999_ms": 3360.942,
+                "max_ms": 3455.831
+              },
+              "stderr": "published 3995670 (266378/s), delivered 7594877 of 7991340 (506325/s), loss 4.961%, latency p50 1661.21 ms p99 3178.27 ms",
+              "resources": {
+                "mem_max_mib": 55.2,
+                "mem_avg_mib": 43.1,
+                "cpu_avg_pct": 157.9,
+                "cpu_max_pct": 203.1,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.9,
+                "mem_avg_mib": 3.9,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 0,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 3962220,
+              "expected_deliveries": 7924440,
+              "received": 7522526,
+              "loss_pct": 5.071828419421431,
+              "duplicates": 0,
+              "publish_rate": 264148,
+              "delivery_rate": 501501.73333333334,
+              "latency": {
+                "samples": 4000000,
+                "min_ms": 705.821,
+                "avg_ms": 2379.8774378405,
+                "p50_ms": 2492.726,
+                "p90_ms": 3080.442,
+                "p99_ms": 3463.767,
+                "p999_ms": 3564.886,
+                "max_ms": 3649.829
+              },
+              "stderr": "published 3962220 (264148/s), delivered 7522526 of 7924440 (501502/s), loss 5.072%, latency p50 2492.73 ms p99 3463.77 ms",
+              "resources": {
+                "mem_max_mib": 59.2,
+                "mem_avg_mib": 44.6,
+                "cpu_avg_pct": 149.6,
+                "cpu_max_pct": 201.8,
+                "samples": 14
+              },
+              "idle": {
+                "mem_max_mib": 2.6,
+                "mem_avg_mib": 2.6,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        },
+        "thr_q1": {
+          "title": "Насыщение, QoS 1: 10 издателей без ограничения скорости (окно 64), 2 подписчика",
+          "args": [
+            "-pubs",
+            "10",
+            "-subs",
+            "2",
+            "-rate",
+            "0",
+            "-qos",
+            "1",
+            "-size",
+            "64",
+            "-duration",
+            "15s"
+          ],
+          "runs": [
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1571443,
+              "expected_deliveries": 3142886,
+              "received": 373716,
+              "loss_pct": 88.10914554330002,
+              "duplicates": 0,
+              "publish_rate": 104762.86666666667,
+              "delivery_rate": 24914.4,
+              "latency": {
+                "samples": 373716,
+                "min_ms": 1.897,
+                "avg_ms": 13.012742205310984,
+                "p50_ms": 4.879,
+                "p90_ms": 63.419,
+                "p99_ms": 72.675,
+                "p999_ms": 84.64,
+                "max_ms": 91.076
+              },
+              "stderr": "published 1571443 (104763/s), delivered 373716 of 3142886 (24914/s), loss 88.109%, latency p50 4.88 ms p99 72.67 ms",
+              "resources": {
+                "mem_max_mib": 44.3,
+                "mem_avg_mib": 33.8,
+                "cpu_avg_pct": 147.5,
+                "cpu_max_pct": 206.4,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.7,
+                "mem_avg_mib": 3.7,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1540524,
+              "expected_deliveries": 3081048,
+              "received": 373271,
+              "loss_pct": 87.88493395753653,
+              "duplicates": 0,
+              "publish_rate": 102701.6,
+              "delivery_rate": 24884.733333333334,
+              "latency": {
+                "samples": 373271,
+                "min_ms": 1.75,
+                "avg_ms": 13.17424621521629,
+                "p50_ms": 4.988,
+                "p90_ms": 63.177,
+                "p99_ms": 73.165,
+                "p999_ms": 85.081,
+                "max_ms": 90.58
+              },
+              "stderr": "published 1540524 (102702/s), delivered 373271 of 3081048 (24885/s), loss 87.885%, latency p50 4.99 ms p99 73.17 ms",
+              "resources": {
+                "mem_max_mib": 46.6,
+                "mem_avg_mib": 35.6,
+                "cpu_avg_pct": 148.8,
+                "cpu_max_pct": 206.4,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 3.1,
+                "mem_avg_mib": 3.1,
+                "cpu_avg_pct": 0.1,
+                "cpu_max_pct": 0.1,
+                "samples": 1
+              }
+            },
+            {
+              "params": {
+                "addr": "bench-target:1883",
+                "mode": "pubsub",
+                "pubs": 10,
+                "subs": 2,
+                "rate_per_pub": 0,
+                "duration_ns": 15000000000,
+                "warmup_ns": 3000000000,
+                "qos": 1,
+                "size": 64,
+                "conns": 1000,
+                "parallel": 100,
+                "prefix": "bench",
+                "inflight": 64
+              },
+              "published": 1543170,
+              "expected_deliveries": 3086340,
+              "received": 377163,
+              "loss_pct": 87.77960302494216,
+              "duplicates": 0,
+              "publish_rate": 102878,
+              "delivery_rate": 25144.2,
+              "latency": {
+                "samples": 377163,
+                "min_ms": 1.765,
+                "avg_ms": 13.195808886343569,
+                "p50_ms": 4.946,
+                "p90_ms": 63.464,
+                "p99_ms": 72.837,
+                "p999_ms": 81.821,
+                "max_ms": 90.348
+              },
+              "stderr": "published 1543170 (102878/s), delivered 377163 of 3086340 (25144/s), loss 87.780%, latency p50 4.95 ms p99 72.84 ms",
+              "resources": {
+                "mem_max_mib": 44.9,
+                "mem_avg_mib": 34.7,
+                "cpu_avg_pct": 149.3,
+                "cpu_max_pct": 207.6,
+                "samples": 13
+              },
+              "idle": {
+                "mem_max_mib": 2.8,
+                "mem_avg_mib": 2.8,
+                "cpu_avg_pct": 0.2,
+                "cpu_max_pct": 0.2,
+                "samples": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
