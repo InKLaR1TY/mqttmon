@@ -560,14 +560,15 @@ func (c *Client) handleSubscribe(p *packets.Subscribe) error {
 			b.subscribe(s, sub.Filter, q)
 		}
 	}
-	c.send((&packets.Suback{PacketID: p.PacketID, ReturnCodes: codes}).Encode(nil), false)
-	// Retained messages are sent after SUBACK, with the RETAIN flag set
-	// (section 3.3.1.3).
+	retained := make([][]*Message, len(p.Subscriptions))
 	for i, sub := range p.Subscriptions {
-		if codes[i] == packets.SubackFailure {
-			continue
+		if codes[i] != packets.SubackFailure {
+			retained[i] = b.retainedFor(sub.Filter)
 		}
-		for _, m := range b.retainedFor(sub.Filter) {
+	}
+	c.send((&packets.Suback{PacketID: p.PacketID, ReturnCodes: codes}).Encode(nil), false)
+	for i, ms := range retained {
+		for _, m := range ms {
 			q := codes[i]
 			if m.QoS < q {
 				q = m.QoS

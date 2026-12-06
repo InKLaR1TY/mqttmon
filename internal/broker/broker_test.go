@@ -156,6 +156,7 @@ func TestRetained(t *testing.T) {
 	must(t, pub.Publish("sensors/a/t", []byte("1"), 1, true))
 	must(t, pub.Publish("sensors/a/t", []byte("2"), 1, true)) // replaces
 	must(t, pub.Publish("sensors/b/t", []byte("3"), 0, true))
+	must(t, pub.Publish("barrier", nil, 1, false))
 	in := newInbox()
 	sub := e.connect(admin("sub", in))
 	_, err := sub.Subscribe(packets.Subscription{Filter: "sensors/+/t", QoS: 1})
@@ -237,6 +238,7 @@ func TestPersistentSession(t *testing.T) {
 		must(t, pub.Publish(fmt.Sprintf("q/%d", i), []byte("v"), 1, false))
 	}
 	must(t, pub.Publish("q/zero", []byte("dropped"), 0, false)) // QoS 0 not queued offline
+	must(t, pub.Publish("barrier", nil, 1, false))
 
 	c, err = mqttclient.Connect(withAddr(o, e.addr))
 	must(t, err)
