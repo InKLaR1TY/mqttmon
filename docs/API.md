@@ -46,6 +46,48 @@ curl -b jar http://localhost:8080/api/stats
 | `PUT /api/users/{name}` | admin | создать или изменить: `{"password"?, "role", "acl"}`; пустой пароль при изменении — оставить прежний. Ответ содержит `disconnected` — сколько MQTT-подключений пользователя разорвано |
 | `DELETE /api/users/{name}` | admin | удалить пользователя (последнего администратора удалить нельзя) |
 | `GET /api/ws` | viewer | WebSocket с живыми данными |
+| `GET /api/ws?stream=<шаблон>` | viewer | WebSocket-поток всех сообщений под шаблон (для «Монитора») |
+| `GET /api/connection-info` | viewer | `lan_ips` (IPv4 компьютера в локальной сети), `public_host` (`MQTTMON_PUBLIC_HOST`), `hostname`, `mqtt_port`, `mqtts_port`, `anonymous`, `in_docker` |
+| `GET /api/devices` | viewer | профили устройств (наблюдателю — только с топиками из его ACL) |
+| `POST /api/devices` | admin | создать профиль (409, если `id` занят) |
+| `GET /api/devices/{id}` | viewer | профиль |
+| `PUT /api/devices/{id}` | admin | изменить профиль (создаёт, если его нет) |
+| `DELETE /api/devices/{id}?history=1` | admin | удалить профиль; с `history=1` — и историю, и retained-сообщения всех топиков устройства. Ответ: `topics_deleted` |
+| `GET /api/devices/{id}/data` | viewer | последние значения метрик: `metrics[{source,topic,label,unit,kind,value,payload,last_ts,count}]`, `last_ts` |
+| `GET /api/discover?filter=&since=` | admin | топики, приходившие после `since` (мс, по умолчанию 15 мин назад) под шаблон `filter` (по умолчанию `#`): `topic`, `last_ts`, `count`, `payload`, `value`, `unit`, `kind` (`number`/`binary`/`text`/`json`), `fields[{path,topic,value,unit,kind}]`, `client`, `retained`, `claimed_by` (id устройства, которому топик уже принадлежит) |
+| `GET /api/settings` | admin | `{"anonymous": {"enabled","acl","locked","default_acl"}}` |
+| `PUT /api/settings/anonymous` | admin | `{"enabled", "acl"?}` — подключение без пароля; применяется сразу, при выключении анонимные клиенты отключаются. 409, если режим задан `MQTTMON_ALLOW_ANONYMOUS=true` или флагом |
+| `GET /api/rules` | viewer | правила с состоянием: поля правила + `active`, `keys[{key,active,value,unit,last_ts,since}]` |
+| `POST /api/rules` | admin | `{"name","device","source","op","threshold","minutes","publish","enabled"}`; `op`: `gt`, `lt`, `ge`, `le`, `eq`, `ne`, `nodata` (для `nodata` — `minutes`) |
+| `PUT /api/rules/{id}`, `DELETE /api/rules/{id}` | admin | изменить / удалить правило |
+| `GET /api/events?kind=&level=&q=&limit=&offset=&since_id=` | viewer | журнал событий, новые первыми: `{"items":[{id,ts,kind,level,source,message,data}],"total","active_alerts"}`; `kind` — список через запятую |
+| `GET /api/history.csv?topic=&from=&to=&excel=1` | viewer | сырые значения за период в CSV (`timestamp_ms,time,topic,value,payload,client_id`, до 200 000 строк); `excel=1` — разделитель `;`, десятичная запятая и BOM |
+
+### Поля JSON и производные топики
+
+Если payload — JSON-объект без поля `value`/`val`/`v`, брокер извлекает все числовые и логические поля
+(вложенность до 4 уровней, не более 32 полей) и хранит каждое как отдельный ряд истории под именем
+`<топик>#<путь>`: например `tele/kitchen/SENSOR#AM2301.Temperature` или `zigbee2mqtt/living#humidity`.
+Такие «производные топики» есть в `/api/topics` (поля `source` и `field`), с ними работают
+`/api/history`, `/api/messages`, `/api/history.csv`, правила и профили устройств. Символ `#` в имени MQTT-топика
+недопустим, поэтому конфликтов с реальными топиками нет. Удаление топика удаляет и его поля.
+Единица определяется по полю `unit`/`units`/`u`, иначе по имени (temperature → °C, humidity → %, pressure → гПа,
+co2 → ppm, battery → %, power → Вт, voltage → В, current → А, energy → кВт·ч, illuminance/lux → лк, linkquality → LQI).
+
+### Профиль устройства
+
+```json
+{"id": "kitchen", "name": "Кухня", "kind": "tasmota",
+ "topics": ["tele/kitchen/#", "stat/kitchen/#"],
+ "command_topic": "cmnd/kitchen",
+ "metrics": [
+   {"source": "tele/kitchen/SENSOR#AM2301.Temperature", "label": "Температура", "unit": "°C", "digits": 1, "min": 0, "max": 40},
+   {"source": "tele/kitchen/STATE#POWER", "label": "Реле", "kind": "binary", "on_label": "вкл", "off_label": "выкл"}
+ ]}
+```
+
+`source` — топик, топик#поле или шаблон с `+`/`#`. Если `metrics` пуст, показываются все показания топиков устройства.
+Топики `sensors/<имя>/<метрика>` без профиля по-прежнему автоматически считаются устройством `<имя>`.
 
 ### Статистика (`GET /api/stats`)
 
@@ -81,6 +123,22 @@ curl -b jar http://localhost:8080/api/stats
 {"type": "clients_changed"}
 ```
 — клиент подключился или отключился (повод обновить список клиентов).
+
+Для JSON с несколькими полями в `messages` дополнительно приходят записи производных топиков
+(`topic` = `<топик>#<поле>`, `source`, `field`, `kind`).
+
+```json
+{"type": "event", "data": {"id": 42, "ts": 1767225600123, "kind": "rule_fired", "level": "alert", "source": "kitchen", "message": "..."}}
+```
+— новое событие журнала (`kind`: `client_connected`, `client_disconnected`, `rule_fired`, `rule_cleared`, `login`, `login_failed`,
+`device_created`, `device_deleted`, `settings`).
+
+С параметром `?stream=<шаблон>` соединение работает в режиме потока: каждые 0,25 с приходит
+`{"type":"stream","data":[{topic,payload,size,value,unit,fields,t,qos,retain,client_id}],"dropped":N}` со всеми
+сообщениями под шаблон (до 400 за интервал, остальные считаются в `dropped`).
+
+Оповещения правил с флагом `publish` публикуются брокером в `alerts/<устройство>` (или `alerts/rule-<id>`):
+`{"rule_id","rule","state":"fired"|"cleared","source","value","op","threshold","minutes","ts"}`.
 
 ## Топики `$SYS`
 

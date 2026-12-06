@@ -1,3 +1,5 @@
+import { metricName } from "./topics";
+
 export function fmtNumber(v: number, digits = 2): string {
   if (!isFinite(v)) return "—";
   const abs = Math.abs(v);
@@ -48,19 +50,38 @@ export function fmtAgo(ms: number): string {
   return `${Math.floor(s / 86400)} д назад`;
 }
 
-/** Last level of a topic, used as the metric name. */
 export function leaf(topic: string): string {
   const i = topic.lastIndexOf("/");
   return i >= 0 ? topic.slice(i + 1) : topic;
 }
 
-/** Topic without its last level, used to group metrics of one device. */
 export function parent(topic: string): string {
   const i = topic.lastIndexOf("/");
   return i >= 0 ? topic.slice(0, i) : "";
 }
 
 const metricNames: Record<string, string> = {
+  POWER: "Реле",
+  temp: "Температура",
+  hum: "Влажность",
+  dewpoint: "Точка росы",
+  illuminance: "Освещённость",
+  illuminance_lux: "Освещённость",
+  lux: "Освещённость",
+  linkquality: "Качество связи",
+  occupancy: "Присутствие",
+  contact: "Контакт",
+  water_leak: "Протечка",
+  current: "Ток",
+  energy: "Энергия",
+  total: "Энергия всего",
+  today: "Энергия сегодня",
+  rssi: "Уровень Wi-Fi",
+  signal: "Сигнал Wi-Fi",
+  state: "Состояние",
+  relay: "Реле",
+  heater: "Обогреватель",
+  fan: "Вентиляция",
   temperature: "Температура",
   humidity: "Влажность",
   pressure: "Давление",
@@ -77,10 +98,19 @@ const metricNames: Record<string, string> = {
 };
 
 export function metricLabel(name: string): string {
-  return metricNames[name] ?? name;
+  return metricNames[name] ?? metricNames[name.toLowerCase()] ?? name;
 }
 
-/** Human labels for on/off sensors; null for ordinary numeric metrics. */
+export function topicLabel(topic: string): string {
+  const name = metricName(topic);
+  if (/^\d+$/.test(name)) {
+    const parts = topic.split("#")[0].split("/");
+    const prev = parts.length >= 2 ? parts[parts.length - 2] : "";
+    if (prev && !/^\d+$/.test(prev)) return `${metricLabel(prev)} ${name}`;
+  }
+  return metricLabel(name);
+}
+
 export function binaryLabel(name: string, value: number): { text: string; alarm: boolean } | null {
   const on = value !== 0;
   switch (name) {
@@ -89,7 +119,12 @@ export function binaryLabel(name: string, value: number): { text: string; alarm:
     case "leak":
       return { text: on ? "ПРОТЕЧКА" : "сухо", alarm: on };
     case "motion":
+    case "occupancy":
       return { text: on ? "движение" : "нет движения", alarm: false };
+    case "water_leak":
+      return { text: on ? "ПРОТЕЧКА" : "сухо", alarm: on };
+    case "contact":
+      return { text: on ? "закрыто" : "открыто", alarm: !on };
   }
   return null;
 }

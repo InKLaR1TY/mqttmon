@@ -102,6 +102,8 @@ type Authenticator struct {
 
 	ipMu sync.Mutex
 	ips  map[string]*ipState // keyed by IP and by IP+username
+
+	anonMu sync.RWMutex
 }
 
 type ipState struct {
@@ -139,6 +141,23 @@ func New(store Store, opts Options) (*Authenticator, error) {
 		a.users[u.Username] = &u
 	}
 	return a, nil
+}
+
+func (a *Authenticator) Anonymous() (bool, []Rule) {
+	a.anonMu.RLock()
+	defer a.anonMu.RUnlock()
+	return a.opts.AllowAnonymous, append([]Rule(nil), a.opts.AnonymousACL...)
+}
+
+func (a *Authenticator) SetAnonymous(allow bool, acl []Rule) error {
+	if err := ValidateRules(acl); err != nil {
+		return err
+	}
+	a.anonMu.Lock()
+	a.opts.AllowAnonymous = allow
+	a.opts.AnonymousACL = append([]Rule(nil), acl...)
+	a.anonMu.Unlock()
+	return nil
 }
 
 // UserCount returns the number of users.
@@ -285,10 +304,9 @@ func (a *Authenticator) AuthenticateMQTT(c *packets.Connect, ip string) (*Identi
 		return nil, packets.ConnRefusedNotAuthorized
 	}
 	if !c.UsernameFlag {
-		if a.opts.AllowAnonymous {
-			return &Identity{Anonymous: true, ClientID: c.ClientID, ACL: a.opts.AnonymousACL}, packets.ConnAccepted
+		if allow, acl := a.Anonymous(); allow {
+			return &Identity{Anonymous: true, ClientID: c.ClientID, ACL: acl}, packets.ConnAccepted
 		}
-		a.fail(ip, c.Username)
 		return nil, packets.ConnRefusedNotAuthorized
 	}
 	u := a.lookup(c.Username)

@@ -44,6 +44,7 @@ type Client struct {
 	protocol    string
 	keepAlive   uint16
 	connectedAt time.Time
+	willMu      sync.Mutex
 	will        *Message
 	session     *Session
 
@@ -96,6 +97,15 @@ func (c *Client) getReason() string {
 }
 
 // close terminates the connection; safe to call many times.
+func (c *Client) takeWill() *Message {
+	c.willMu.Lock()
+	w := c.will
+	c.will = nil
+	c.willMu.Unlock()
+	c.hasWill.Store(false)
+	return w
+}
+
 func (c *Client) close(reason string) {
 	c.setReason(reason)
 	c.closeOnce.Do(func() {
@@ -185,7 +195,7 @@ func (c *Client) writer(wg *sync.WaitGroup) {
 			bufs := net.Buffers(batch)
 			_, err = bufs.WriteTo(c.conn)
 		}
-		clear(batch) // release references to sent packets
+		clear(batch)          // release references to sent packets
 		if cap(batch) <= 64 { // keep a small buffer for reuse, let big ones go
 			c.qmu.Lock()
 			c.spare = batch[:0]
@@ -231,7 +241,7 @@ func (c *Client) run() {
 	wg.Add(1)
 	go c.writer(&wg)
 
-	present, code := b.attach(c, connect.CleanSession)
+	present, code, oldWill := b.attach(c, connect.CleanSession)
 	if code != packets.ConnAccepted {
 		// Lost a race with another account taking the same client ID after
 		// the check in handshake; just drop the connection.
@@ -239,10 +249,19 @@ func (c *Client) run() {
 		wg.Wait()
 		return
 	}
+	if oldWill != nil {
+		b.log.Info("publishing last will of replaced connection", "client_id", c.clientID, "topic", oldWill.Topic)
+		oldWill.Time = time.Now()
+		b.stats.msgsReceived.Add(1)
+		b.publish(oldWill)
+	}
 	b.log.Info("client connected", "client_id", c.clientID, "user", c.identity.Username,
 		"remote", c.remoteAddr, "clean", connect.CleanSession, "session_present", present, "keepalive", c.keepAlive)
 	if b.hooks.OnClient != nil {
 		b.hooks.OnClient(c.clientID, true)
+	}
+	if b.hooks.OnClientEvent != nil {
+		b.hooks.OnClientEvent(ClientEvent{ClientID: c.clientID, Username: c.identity.Username, Anonymous: c.identity.Anonymous, Remote: c.remoteAddr, Connected: true})
 	}
 
 	err := c.readLoop()
@@ -256,15 +275,21 @@ func (c *Client) run() {
 	wg.Wait()
 	b.detach(c)
 	reason := c.getReason()
-	if c.will != nil && !c.graceful {
-		b.log.Info("publishing last will", "client_id", c.clientID, "topic", c.will.Topic)
-		c.will.Time = time.Now()
+	willTopic := ""
+	if w := c.takeWill(); w != nil && !c.graceful {
+		b.log.Info("publishing last will", "client_id", c.clientID, "topic", w.Topic)
+		w.Time = time.Now()
 		b.stats.msgsReceived.Add(1)
-		b.publish(c.will)
+		willTopic = w.Topic
+		b.publish(w)
 	}
 	b.log.Info("client disconnected", "client_id", c.clientID, "graceful", c.graceful, "reason", reason)
 	if b.hooks.OnClient != nil {
 		b.hooks.OnClient(c.clientID, false)
+	}
+	if b.hooks.OnClientEvent != nil {
+		b.hooks.OnClientEvent(ClientEvent{ClientID: c.clientID, Username: c.identity.Username, Anonymous: c.identity.Anonymous, Remote: c.remoteAddr,
+			Graceful: c.graceful, Reason: reason, WillTopic: willTopic})
 	}
 }
 
@@ -329,7 +354,10 @@ func (c *Client) handshake() (*packets.Connect, bool) {
 	id, code := b.auth.AuthenticateMQTT(connect, c.ip)
 	if code != packets.ConnAccepted {
 		b.stats.authFailures.Add(1)
-		return refuse(code, "authentication failed")
+		if code == packets.ConnRefusedBadCredentials {
+			return refuse(code, "bad username or password")
+		}
+		return refuse(code, "not authorized or temporarily blocked after repeated failed logins")
 	}
 	if b.ownerMismatch(connect.ClientID, id.Username) {
 		return refuse(packets.ConnRefusedIdentifier, "client id in use by another user")
@@ -425,8 +453,7 @@ func (c *Client) handle(pkt packets.Packet) error {
 			c.send((&packets.Simple{Kind: packets.PINGRESP}).Encode(nil), false)
 		case packets.DISCONNECT:
 			c.graceful = true
-			c.will = nil // section 3.14.4: discard the will on DISCONNECT
-			c.hasWill.Store(false)
+			c.takeWill()
 		default:
 			return errProtocol
 		}

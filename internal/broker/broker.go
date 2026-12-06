@@ -89,7 +89,19 @@ type Hooks struct {
 	// OnRetain is called when a retained message is set (m != nil) or cleared.
 	OnRetain func(topic string, m *Message)
 	// OnClient is called when a client connects or disconnects.
-	OnClient func(clientID string, connected bool)
+	OnClient      func(clientID string, connected bool)
+	OnClientEvent func(ev ClientEvent)
+}
+
+type ClientEvent struct {
+	ClientID  string
+	Username  string
+	Anonymous bool
+	Remote    string
+	Connected bool
+	Graceful  bool
+	Reason    string
+	WillTopic string
 }
 
 // Authorizer is the subset of auth.Authenticator the broker needs.
@@ -197,6 +209,7 @@ func (b *Broker) Serve(ln net.Listener) error {
 	b.lnMu.Lock()
 	if b.closed.Load() {
 		b.lnMu.Unlock()
+		ln.Close()
 		return errors.New("broker closed")
 	}
 	b.listeners = append(b.listeners, ln)
@@ -284,7 +297,7 @@ func newClientID() string {
 // attach binds a connected client to its session (creating, resuming or
 // taking over). connack is queued before the client becomes visible to
 // routing, so no PUBLISH can overtake it.
-func (b *Broker) attach(c *Client, cleanStart bool) (present bool, code byte) {
+func (b *Broker) attach(c *Client, cleanStart bool) (present bool, code byte, oldWill *Message) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	s := b.sessions[c.clientID]
@@ -292,7 +305,7 @@ func (b *Broker) attach(c *Client, cleanStart bool) (present bool, code byte) {
 		if s.Username != c.identity.Username {
 			// Different account claims the same client ID: refuse instead of
 			// letting it hijack someone else's session.
-			return false, packets.ConnRefusedIdentifier
+			return false, packets.ConnRefusedIdentifier, nil
 		}
 		s.mu.Lock()
 		old := s.client
@@ -303,6 +316,7 @@ func (b *Broker) attach(c *Client, cleanStart bool) (present bool, code byte) {
 		}
 		s.mu.Unlock()
 		if old != nil {
+			oldWill = old.takeWill()
 			old.takenOver.Store(true)
 			old.close("session taken over by new connection")
 		}
@@ -327,7 +341,7 @@ func (b *Broker) attach(c *Client, cleanStart bool) (present bool, code byte) {
 	s.disconnectedAt = time.Time{}
 	s.resumeLocked(b)
 	s.mu.Unlock()
-	return present, packets.ConnAccepted
+	return present, packets.ConnAccepted, oldWill
 }
 
 // ownerMismatch reports whether clientID belongs to a session of another user.

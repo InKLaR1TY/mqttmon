@@ -18,11 +18,24 @@ MQTT-брокер, хранилище истории показаний и ве�
 - пользователи с ролями и правами на топики, защита от подбора паролей, TLS;
 - история показаний в SQLite с графиками за 15 минут … 30 дней;
 - веб-панель на React: датчики в реальном времени, клиенты, топики, управление пользователями;
-- эмулятор датчиков на Python для демонстрации и нагрузки.
+- интерактивный симулятор датчиков с окном (`simulator/`): создание устройств, подключение к брокеру, изменение условий и показаний в реальном времени, приём команд из панели;
+- мастер «Подключить устройство» в панели: создаёт учётную запись устройства и показывает параметры подключения;
+- эмулятор датчиков на Python для фоновых данных и нагрузки.
 
 ## Быстрый старт
 
-Нужен только Docker (Docker Desktop на Windows/macOS или Docker Engine на Linux).
+### Без Docker и командной строки (рекомендуется)
+
+1. Скачайте архив для своей системы из раздела [Releases](https://github.com/InKLaR1TY/mqttmon/releases) (для Windows — `mqttmon-…-windows-amd64.zip`) и распакуйте его.
+2. Дважды щёлкните по `mqttmon.exe` (Linux/macOS: `./mqttmon`). Если Windows пишет «Windows защитила ваш компьютер» — «Подробнее» → «Выполнить в любом случае».
+3. При первом запуске введите логин и пароль администратора (остальное можно подтвердить клавишей Enter) и разрешите доступ в окне брандмауэра Windows.
+4. В меню нажмите `2` — откроется веб-панель. Датчик подключается мастером «Подключить устройство» в панели; если датчика нет, нажмите `3` — запустится симулятор датчиков (в Windows Python при необходимости установится сам; в Linux/macOS нужны `python3` с tkinter, см. [docs/INSTALL.md](docs/INSTALL.md)).
+
+Одна программа содержит брокер, базу данных, веб-панель и консольное меню (резервные копии, сброс базы, журнал, автозапуск). Данные лежат в папке `mqttmon-data` рядом с программой. Подробности — в [docs/INSTALL.md](docs/INSTALL.md).
+
+### Docker (для опытных пользователей)
+
+Нужен Docker (Docker Desktop на Windows/macOS или Docker Engine на Linux).
 
 ```bash
 git clone https://github.com/InKLaR1TY/mqttmon.git && cd mqttmon
@@ -33,7 +46,7 @@ docker compose --profile demo up -d --build
 * Панель: <http://localhost:8080> — пользователь `admin`, пароль из `MQTTMON_ADMIN_PASSWORD` в `.env`
   (если оставить пустым, пароль сгенерируется: `docker compose cp broker:/data/initial_admin_password ./admin-password.txt`).
   По HTTP панель доступна только с этого компьютера; для доступа из сети — HTTPS, см. [SECURITY.md](docs/SECURITY.md).
-  `MQTTMON_ADMIN_PASSWORD` применяется только при первом запуске; позже пароль меняется в панели.
+  Если `MQTTMON_ADMIN_PASSWORD` задан, он применяется к пользователю `admin` при каждом запуске (`docker compose up -d`); если пуст, пароль меняется в панели.
 * MQTT: `localhost:1883`. Эмулятор (`--profile demo`) сразу начинает публиковать показания 7 устройств.
 * Без эмулятора: `docker compose up -d`.
 * Сценарии нештатных ситуаций без физических датчиков: `docker compose run --rm scenarios list`, см. [PLAYGROUND.md](docs/PLAYGROUND.md).
@@ -77,6 +90,7 @@ TypeScript + Vite + Chart.js · Python 3 + paho-mqtt · Docker (distroless, non-
 
 | Документ | Содержание |
 |---|---|
+| [Установка без Docker](docs/INSTALL.md) | готовые архивы, консольное меню, автозапуск, сборка релиза |
 | [Руководство пользователя](docs/USER_GUIDE.md) | установка, подключение датчиков (Python, ESP32/Arduino, CLI), работа с панелью, резервное копирование, неполадки |
 | [Проверка без датчиков](docs/PLAYGROUND.md) | эмулятор и сценарии: протечка, обрыв связи, перегрев, мусор в данных, атака, нагрузка |
 | [Настройка](docs/CONFIGURATION.md) | все параметры (переменные окружения и флаги), файл пользователей |
@@ -90,7 +104,7 @@ TypeScript + Vite + Chart.js · Python 3 + paho-mqtt · Docker (distroless, non-
 ## Структура репозитория
 
 ```
-cmd/mqttmon/        точка входа брокера (конфигурация, запуск)
+cmd/mqttmon/        точка входа: режим сервера (serve) и консольное меню (console)
 cmd/mqttbench/      инструмент нагрузочного тестирования
 internal/packets/   кодирование/декодирование пакетов MQTT 3.1.1
 internal/topics/    проверка и сопоставление топиков, дерево подписок
@@ -100,9 +114,11 @@ internal/storage/   SQLite: история, топики, retained, пользо
 internal/api/       REST/WebSocket API и раздача панели
 internal/mqttclient/ минимальный MQTT-клиент для тестов и бенчмарка
 web/                веб-панель (React + TypeScript, Vite)
+simulator/          интерактивный симулятор датчиков (Python, tkinter, paho-mqtt)
 emulator/           эмулятор датчиков (Python, paho-mqtt)
 tests/functional/   функциональные тесты (pytest + paho-mqtt)
 bench/              сценарий сравнения с Mosquitto и результаты
+scripts/            сборка релизных архивов (build-release.sh)
 deploy/             генерация сертификатов TLS
 config/             файл пользователей для docker compose
 ```

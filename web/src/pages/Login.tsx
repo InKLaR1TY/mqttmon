@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Activity } from "lucide-react";
 import { api, ApiError } from "../api";
 
 export function Login({ onLogin }: { onLogin: () => void }) {
@@ -32,17 +33,17 @@ export function Login({ onLogin }: { onLogin: () => void }) {
 
   return (
     <div className="login-wrap">
-      <form className="login card" onSubmit={submit}>
-        <div className="brand big">
-          <img src="/favicon.svg" alt="" width={36} height={36} />
+      <form className="login" onSubmit={submit}>
+        <div className="brand">
+          <Activity size={22} />
           <span>MQTT Monitor</span>
         </div>
-        <p className="muted">Панель мониторинга MQTT-брокера</p>
-        <label>
+        <p className="muted">Вход в панель управления брокером</p>
+        <label className="field">
           Пользователь
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoFocus required />
         </label>
-        <label>
+        <label className="field">
           Пароль
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
         </label>
@@ -51,7 +52,7 @@ export function Login({ onLogin }: { onLogin: () => void }) {
             {error}
           </div>
         )}
-        <button className="btn primary" disabled={busy}>
+        <button className="btn primary" disabled={busy} style={{ height: 36 }}>
           {busy ? "Вход…" : "Войти"}
         </button>
       </form>

@@ -14,35 +14,37 @@ import (
 // Config is the full runtime configuration. Every field can be set with a
 // command line flag or an MQTTMON_* environment variable (flags win).
 type Config struct {
-	MQTTAddr       string
-	MQTTSAddr      string
-	HTTPAddr       string
-	TLSCert        string
-	TLSKey         string
-	HTTPTLS        bool
-	DataDir        string
-	LogLevel       string
-	LogFormat      string
-	AllowAnonymous bool
-	AnonymousACL   string
-	AdminUser      string
-	AdminPassword  string
-	UsersFile      string
-	MaxConnections int
-	MaxPacketSize  int
-	MaxInflight    int
-	MaxQueued      int
-	ConnectTimeout time.Duration
-	SessionExpiry  time.Duration
-	RateLimit      float64
-	SysInterval    time.Duration
-	RetentionDays  int
-	StoreTopics    string
-	StoreMaxPayld  int
-	AuthMaxFails   int
-	AuthBlock      time.Duration
-	SecureCookie   bool
-	TrustProxy     bool
+	MQTTAddr        string
+	MQTTSAddr       string
+	HTTPAddr        string
+	TLSCert         string
+	TLSKey          string
+	HTTPTLS         bool
+	DataDir         string
+	LogLevel        string
+	LogFormat       string
+	AllowAnonymous  bool
+	AnonymousACL    string
+	AdminUser       string
+	AdminPassword   string
+	UsersFile       string
+	MaxConnections  int
+	MaxPacketSize   int
+	MaxInflight     int
+	MaxQueued       int
+	ConnectTimeout  time.Duration
+	SessionExpiry   time.Duration
+	RateLimit       float64
+	SysInterval     time.Duration
+	RetentionDays   int
+	StoreTopics     string
+	StoreMaxPayld   int
+	AuthMaxFails    int
+	AuthBlock       time.Duration
+	SecureCookie    bool
+	TrustProxy      bool
+	PublicHost      string
+	AnonymousLocked bool
 }
 
 func env(name, def string) string {
@@ -112,9 +114,16 @@ func parseConfig(args []string) (*Config, error) {
 	fs.DurationVar(&c.AuthBlock, "auth-block", envDur("AUTH_BLOCK", 5*time.Minute), "how long an IP stays blocked [MQTTMON_AUTH_BLOCK]")
 	fs.BoolVar(&c.SecureCookie, "secure-cookie", envBool("SECURE_COOKIE", false), "mark the session cookie Secure (behind an HTTPS proxy) [MQTTMON_SECURE_COOKIE]")
 	fs.BoolVar(&c.TrustProxy, "trust-proxy", envBool("TRUST_PROXY", false), "take client IP from X-Forwarded-For [MQTTMON_TRUST_PROXY]")
+	fs.StringVar(&c.PublicHost, "public-host", env("PUBLIC_HOST", ""), "broker address shown to devices in the panel, e.g. 192.168.1.10 [MQTTMON_PUBLIC_HOST]")
 	if err := fs.Parse(args); err != nil {
 		return nil, err
 	}
+	c.AnonymousLocked = envBool("ALLOW_ANONYMOUS", false)
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "allow-anonymous" {
+			c.AnonymousLocked = true
+		}
+	})
 	if (c.MQTTSAddr != "" || c.HTTPTLS) && (c.TLSCert == "" || c.TLSKey == "") {
 		return nil, fmt.Errorf("TLS listeners need both MQTTMON_TLS_CERT and MQTTMON_TLS_KEY")
 	}

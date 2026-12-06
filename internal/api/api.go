@@ -23,6 +23,8 @@ import (
 
 	"github.com/InKLaR1TY/mqttmon/internal/auth"
 	"github.com/InKLaR1TY/mqttmon/internal/broker"
+	"github.com/InKLaR1TY/mqttmon/internal/ingest"
+	"github.com/InKLaR1TY/mqttmon/internal/rules"
 	"github.com/InKLaR1TY/mqttmon/internal/storage"
 )
 
@@ -36,8 +38,12 @@ const (
 
 // Options configure the HTTP server.
 type Options struct {
-	SecureCookie bool // set the Secure attribute (TLS or TLS-terminating proxy)
-	TrustProxy   bool // take the client IP from X-Forwarded-For (only behind a trusted proxy)
+	SecureCookie    bool // set the Secure attribute (TLS or TLS-terminating proxy)
+	TrustProxy      bool // take the client IP from X-Forwarded-For (only behind a trusted proxy)
+	MQTTAddr        string
+	MQTTSAddr       string
+	PublicHost      string
+	AnonymousLocked bool
 }
 
 // Server is the HTTP handler.
@@ -52,6 +58,8 @@ type Server struct {
 
 	smu      sync.Mutex
 	sessions map[[32]byte]*panelSession
+
+	rules *rules.Engine
 }
 
 type panelSession struct {
@@ -89,6 +97,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("PUT /api/users/{name}", s.authed(true, s.putUser))
 	mux.HandleFunc("DELETE /api/users/{name}", s.authed(true, s.deleteUser))
 	mux.HandleFunc("GET /api/ws", s.authed(false, s.ws))
+	s.routesExtra(mux)
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not found")
 	})
@@ -271,6 +280,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 			status, msg = http.StatusForbidden, "this account has no access to the panel"
 		}
 		s.log.Warn("panel login failed", "user", req.Username, "ip", ip, "err", err)
+		s.event("login_failed", rules.LevelWarn, req.Username, "Неудачный вход в панель: "+truncStr(req.Username, 64)+" с адреса "+ip, nil)
 		writeError(w, status, msg)
 		return
 	}
@@ -285,6 +295,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	s.smu.Unlock()
 	s.setCookie(w, r, token, int(sessionTTL/time.Second))
 	s.log.Info("panel login", "user", id.Username, "ip", ip)
+	s.event("login", rules.LevelInfo, id.Username, "Вход в панель: "+id.Username+" с адреса "+ip, nil)
 	writeJSON(w, http.StatusOK, map[string]any{"username": id.Username, "role": id.Role})
 }
 
@@ -314,8 +325,9 @@ func (s *Server) topicFilter(id *auth.Identity) func(string) bool {
 	}
 	name := id.Username
 	return func(topic string) bool {
+		base, _ := ingest.SplitSource(topic)
 		cur := s.auth.Current(name) // current ACL: changes apply to open WebSockets too
-		return cur != nil && s.auth.CanSubscribe(cur, topic)
+		return cur != nil && s.auth.CanSubscribe(cur, base)
 	}
 }
 
@@ -534,12 +546,24 @@ func (s *Server) deleteUser(w http.ResponseWriter, r *http.Request) {
 func (s *Server) ws(w http.ResponseWriter, r *http.Request) {
 	// Accept verifies that the Origin header matches the Host (no
 	// cross-site WebSocket hijacking).
+	if f := r.URL.Query().Get("stream"); f != "" && !validFilter(f) {
+		writeError(w, http.StatusBadRequest, "invalid topic filter")
+		return
+	}
 	conn, err := websocket.Accept(w, r, nil)
 	if err != nil {
 		return
 	}
 	defer conn.CloseNow()
 	c, _ := r.Cookie(cookieName)
+	if r.URL.Query().Has("stream") {
+		filter := r.URL.Query().Get("stream")
+		if filter == "" {
+			filter = "#"
+		}
+		s.hub.serveStream(r.Context(), conn, s.sessionAlive(c.Value), s.topicFilter(identityFrom(r)), filter)
+		return
+	}
 	hello, _ := json.Marshal(map[string]any{"type": "stats", "data": s.StatsPayload(r.Context())})
 	s.hub.serve(r.Context(), conn, s.sessionAlive(c.Value), s.topicFilter(identityFrom(r)), hello)
 }

@@ -652,3 +652,24 @@ func TestDeclaredHugePacketDoesNotAllocate(t *testing.T) {
 		t.Fatal("non-CONNECT first byte must close the connection immediately")
 	}
 }
+
+func TestTakeoverWillDoesNotOverrideNewStatus(t *testing.T) {
+	e := start(t, false, nil)
+	for i := 0; i < 20; i++ {
+		topic := fmt.Sprintf("dev/%d/status", i)
+		o := admin(fmt.Sprintf("dev-%d", i), nil)
+		o.Will = &packets.Publish{Topic: topic, Payload: []byte("offline"), QoS: 1, Retain: true}
+		old, err := mqttclient.Connect(withAddr(o, e.addr))
+		must(t, err)
+		must(t, old.Publish(topic, []byte("online"), 1, true))
+		nc := e.connect(o)
+		must(t, nc.Publish(topic, []byte("online"), 1, true))
+		time.Sleep(20 * time.Millisecond)
+		in := newInbox()
+		r := e.connect(admin(fmt.Sprintf("reader-%d", i), in))
+		_, err = r.Subscribe(packets.Subscription{Filter: topic, QoS: 1})
+		must(t, err)
+		in.expect(t, topic, "online")
+		in.none(t, 100*time.Millisecond)
+	}
+}

@@ -14,7 +14,6 @@ import { fmtNumber, fmtTime } from "./format";
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Filler, Tooltip, Legend);
 
-/** Lightweight SVG sparkline for dashboard cards. */
 export function Sparkline({ points, height = 36 }: { points: { t: number; v: number }[]; height?: number }) {
   if (points.length < 2) return <div className="spark-empty" style={{ height }} />;
   const w = 200;
@@ -48,7 +47,6 @@ export interface SeriesData {
   max?: { x: number; y: number }[];
 }
 
-/** History chart: average line with a min–max band. */
 export function HistoryChart({ data, unit, from, to }: { data: SeriesData; unit?: string; from: number; to: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const chart = useRef<Chart | null>(null);
@@ -56,9 +54,9 @@ export function HistoryChart({ data, unit, from, to }: { data: SeriesData; unit?
   useEffect(() => {
     if (!canvas.current) return;
     const accent = cssVar("--accent");
-    const band = cssVar("--accent-soft");
-    const grid = cssVar("--grid");
-    const text = cssVar("--muted");
+    const band = cssVar("--chart-band");
+    const grid = cssVar("--chart-grid");
+    const text = cssVar("--text-muted");
     const showDate = to - from > 24 * 3600 * 1000;
     const datasets: ChartDataset<"line", { x: number; y: number }[]>[] = [];
     if (data.max && data.min) {
@@ -92,7 +90,7 @@ export function HistoryChart({ data, unit, from, to }: { data: SeriesData; unit?
             type: "linear",
             min: from,
             max: to,
-            grid: { color: grid },
+            grid: { display: false },
             ticks: { color: text, maxTicksLimit: 8, callback: (v) => fmtTime(Number(v), showDate).slice(0, showDate ? 11 : 5) },
           },
           y: {

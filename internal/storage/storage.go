@@ -21,6 +21,7 @@ import (
 	_ "modernc.org/sqlite" // pure Go SQLite driver, no CGO needed
 
 	"github.com/InKLaR1TY/mqttmon/internal/auth"
+	"github.com/InKLaR1TY/mqttmon/internal/ingest"
 	"github.com/InKLaR1TY/mqttmon/internal/topics"
 )
 
@@ -60,6 +61,42 @@ CREATE TABLE IF NOT EXISTS users (
 	acl           TEXT NOT NULL,
 	created_at    INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS devices (
+	id            TEXT PRIMARY KEY,
+	name          TEXT NOT NULL,
+	kind          TEXT NOT NULL DEFAULT '',
+	topics        TEXT NOT NULL DEFAULT '[]',
+	metrics       TEXT NOT NULL DEFAULT '[]',
+	command_topic TEXT NOT NULL DEFAULT '',
+	created_at    INTEGER NOT NULL,
+	updated_at    INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS settings (
+	key   TEXT PRIMARY KEY,
+	value TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rules (
+	id         INTEGER PRIMARY KEY,
+	name       TEXT NOT NULL,
+	device     TEXT NOT NULL DEFAULT '',
+	source     TEXT NOT NULL,
+	op         TEXT NOT NULL,
+	threshold  REAL NOT NULL DEFAULT 0,
+	minutes    INTEGER NOT NULL DEFAULT 0,
+	publish    INTEGER NOT NULL DEFAULT 0,
+	enabled    INTEGER NOT NULL DEFAULT 1,
+	created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+	id      INTEGER PRIMARY KEY,
+	ts      INTEGER NOT NULL,
+	kind    TEXT NOT NULL,
+	level   TEXT NOT NULL,
+	source  TEXT NOT NULL DEFAULT '',
+	message TEXT NOT NULL,
+	data    TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts);
 `
 
 // Record is one stored message.
@@ -106,6 +143,14 @@ type Store struct {
 
 type op struct {
 	rec *Record
+}
+
+type topicAgg struct {
+	first, last int64
+	count       int64
+	payload     []byte
+	value, unit any
+	client      string
 }
 
 type retainedOp struct {
@@ -250,8 +295,8 @@ func (s *Store) flush(batch []op) {
 	}
 	defer insMsg.Close()
 	upTopic, err := tx.Prepare(`INSERT INTO topics(topic, first_ts, last_ts, count, last_payload, last_value, unit, last_client)
-		VALUES(?,?,?,1,?,?,?,?)
-		ON CONFLICT(topic) DO UPDATE SET last_ts=excluded.last_ts, count=count+1, last_payload=excluded.last_payload,
+		VALUES(?,?,?,?,?,?,?,?)
+		ON CONFLICT(topic) DO UPDATE SET last_ts=excluded.last_ts, count=count+excluded.count, last_payload=excluded.last_payload,
 		last_value=excluded.last_value, unit=COALESCE(excluded.unit, topics.unit), last_client=excluded.last_client`)
 	if err != nil {
 		s.log.Error("storage: prepare", "err", err)
@@ -271,6 +316,21 @@ func (s *Store) flush(batch []op) {
 		}
 	}
 	n := 0
+	aggs := map[string]*topicAgg{}
+	var order []string
+	touch := func(topic string, ts int64, payload []byte, value, unit any, client string) {
+		a := aggs[topic]
+		if a == nil {
+			a = &topicAgg{first: ts}
+			aggs[topic] = a
+			order = append(order, topic)
+		}
+		a.last, a.payload, a.value, a.client = ts, payload, value, client
+		a.count++
+		if unit != nil {
+			a.unit = unit
+		}
+	}
 	for _, o := range batch {
 		{
 			r := o.rec
@@ -278,23 +338,40 @@ func (s *Store) flush(batch []op) {
 			if len(payload) > s.opts.MaxPayload {
 				payload = payload[:s.opts.MaxPayload]
 			}
-			v, ok, unit := ExtractValue(r.Payload)
+			res := ingest.Parse(r.Topic, r.Payload)
 			var value, unitArg any
-			if ok {
-				value = v
+			if res.HasValue {
+				value = res.Value
 			}
-			if unit != "" {
-				unitArg = unit
+			if res.Unit != "" {
+				unitArg = res.Unit
 			}
 			ts := r.Time.UnixMilli()
 			if _, err := insMsg.Exec(ts, r.Topic, payload, value, r.QoS, boolInt(r.Retain), r.ClientID); err != nil {
 				s.log.Error("storage: insert", "err", err)
 				continue
 			}
-			if _, err := upTopic.Exec(r.Topic, ts, ts, payload, value, unitArg, r.ClientID); err != nil {
-				s.log.Error("storage: topic upsert", "err", err)
+			touch(r.Topic, ts, payload, value, unitArg, r.ClientID)
+			for _, f := range res.Fields {
+				dt := ingest.DerivedTopic(r.Topic, f.Path)
+				fp := []byte(ingest.FieldPayload(f))
+				var fu any
+				if f.Unit != "" {
+					fu = f.Unit
+				}
+				if _, err := insMsg.Exec(ts, dt, fp, f.Value, r.QoS, boolInt(r.Retain), r.ClientID); err != nil {
+					s.log.Error("storage: insert field", "err", err)
+					continue
+				}
+				touch(dt, ts, fp, f.Value, fu, r.ClientID)
 			}
 			n++
+		}
+	}
+	for _, t := range order {
+		a := aggs[t]
+		if _, err := upTopic.Exec(t, a.first, a.last, a.count, a.payload, a.value, a.unit, a.client); err != nil {
+			s.log.Error("storage: topic upsert", "err", err)
 		}
 	}
 	if err := tx.Commit(); err != nil {
@@ -425,6 +502,8 @@ type TopicInfo struct {
 	Unit        string   `json:"unit,omitempty"`
 	LastClient  string   `json:"last_client,omitempty"`
 	Retained    bool     `json:"retained"`
+	Source      string   `json:"source,omitempty"`
+	Field       string   `json:"field,omitempty"`
 }
 
 // PayloadString renders a payload for display: UTF-8 text as is, binary as hex.
@@ -471,6 +550,9 @@ func (s *Store) Topics(ctx context.Context) ([]TopicInfo, error) {
 			t.LastValue = &v
 		}
 		t.Unit, t.LastClient = unit.String, client.String
+		if src, field := ingest.SplitSource(t.Topic); field != "" {
+			t.Source, t.Field = src, field
+		}
 		out = append(out, t)
 	}
 	return out, rows.Err()
@@ -570,11 +652,16 @@ func (s *Store) DeleteTopic(ctx context.Context, topic string) error {
 		return err
 	}
 	defer tx.Rollback()
-	if _, err := tx.Exec(`DELETE FROM messages WHERE topic=?`, topic); err != nil {
-		return err
-	}
-	if _, err := tx.Exec(`DELETE FROM topics WHERE topic=?`, topic); err != nil {
-		return err
+	lo, hi := topic+ingest.FieldSep, topic+string(rune(ingest.FieldSep[0]+1))
+	for _, q := range []string{`DELETE FROM messages WHERE topic=?`, `DELETE FROM messages WHERE topic>=? AND topic<?`,
+		`DELETE FROM topics WHERE topic=?`, `DELETE FROM topics WHERE topic>=? AND topic<?`} {
+		args := []any{topic}
+		if strings.Contains(q, ">=") {
+			args = []any{lo, hi}
+		}
+		if _, err := tx.Exec(q, args...); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }

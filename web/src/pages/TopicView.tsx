@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, type History, type StoredMessage } from "../api";
+import { ChevronLeft, Download } from "lucide-react";
+import { api, api2, type History, type StoredMessage } from "../api";
 import { useLive } from "../live";
 import { HistoryChart } from "../charts";
-import { fmtNumber, fmtTime, leaf, metricLabel } from "../format";
+import { fmtNumber, fmtTime, topicLabel } from "../format";
+import { splitSource } from "../topics";
+import { href } from "../App";
+import { parseDeviceTopic } from "../devices";
+import { CopyButton, ErrorState, PageHeader, useFeedback } from "../ui";
 
 const ranges: [string, number][] = [
   ["15 мин", 15 * 60_000],
@@ -15,11 +20,19 @@ const ranges: [string, number][] = [
 
 export function TopicView({ topic, isAdmin }: { topic: string; isAdmin: boolean }) {
   const lv = useLive();
+  const { confirm, toast } = useFeedback();
   const [range, setRange] = useState(3600_000);
   const [hist, setHist] = useState<History | null>(null);
   const [msgs, setMsgs] = useState<StoredMessage[]>([]);
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now());
+  const base = splitSource(topic);
+  const dev = parseDeviceTopic(base.topic);
+  const [infoUnit, setInfoUnit] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    api.topics().then((l) => setInfoUnit(l.find((t) => t.topic === topic)?.unit), () => undefined);
+  }, [topic]);
 
   const load = useCallback(async () => {
     const to = Date.now();
@@ -36,14 +49,13 @@ export function TopicView({ topic, isAdmin }: { topic: string; isAdmin: boolean 
 
   useEffect(() => {
     load();
-    // Short ranges refresh often; long ones rarely.
     const every = range <= 3600_000 ? 5000 : 60_000;
     const t = window.setInterval(load, every);
     return () => window.clearInterval(t);
   }, [load, range]);
 
   const series = lv.topics.get(topic);
-  const unit = series?.last.unit ?? undefined;
+  const unit = series?.last.unit || infoUnit || undefined;
   const data = useMemo(() => {
     const pts = hist?.points ?? [];
     return {
@@ -56,7 +68,10 @@ export function TopicView({ topic, isAdmin }: { topic: string; isAdmin: boolean 
   const stats = useMemo(() => {
     const pts = hist?.points ?? [];
     if (!pts.length) return null;
-    let min = Infinity, max = -Infinity, sum = 0, n = 0;
+    let min = Infinity,
+      max = -Infinity,
+      sum = 0,
+      n = 0;
     for (const p of pts) {
       min = Math.min(min, p.min);
       max = Math.max(max, p.max);
@@ -67,98 +82,147 @@ export function TopicView({ topic, isAdmin }: { topic: string; isAdmin: boolean 
   }, [hist]);
 
   async function clearRetained() {
-    if (!confirm(`Удалить retained-сообщение топика ${topic}?`)) return;
+    const ok = await confirm({
+      title: "Сбросить retained-сообщение?",
+      body: (
+        <>
+          Новые подписчики перестанут получать последнее сохранённое значение топика <code>{topic}</code>. История не затрагивается.
+        </>
+      ),
+      confirmLabel: "Сбросить retain",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await api.clearRetained(topic);
+      toast("Retained-сообщение удалено");
     } catch (e: any) {
-      alert(e.message);
+      toast(e.message, "bad");
     }
   }
 
   async function deleteHistory() {
-    if (!confirm(`Удалить всю историю топика ${topic}? Действие необратимо.`)) return;
+    const ok = await confirm({
+      title: "Удалить историю топика?",
+      body: (
+        <>
+          Вся сохранённая история топика <code>{topic}</code> будет удалена. Действие необратимо.
+        </>
+      ),
+      confirmLabel: "Удалить историю",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await api.deleteTopic(topic);
+      toast("История удалена");
       load();
     } catch (e: any) {
-      alert(e.message);
+      toast(e.message, "bad");
     }
   }
 
   const last = series?.last ?? (msgs[0] ? { value: msgs[0].value, payload: msgs[0].payload, t: msgs[0].t } : null);
+  const backHref = dev ? href({ page: "device", name: dev.device }) : href({ page: "topics" });
+  const backLabel = dev ? dev.device : "Топики";
 
   return (
     <div className="page">
-      <a className="back" href="#/">
-        ← к датчикам
+      <a
+        className="crumb"
+        href={backHref}
+        onClick={(e) => {
+          if (!dev && history.length > 1) {
+            e.preventDefault();
+            history.back();
+          }
+        }}
+      >
+        <ChevronLeft size={16} /> {dev ? backLabel : "Назад"}
       </a>
-      <div className="toolbar">
-        <div>
-          <h1>{metricLabel(leaf(topic))}</h1>
-          <code className="topic-name">{topic}</code>
-        </div>
-        <div className="current">
-          {last ? (
-            <>
-              <span className="current-value">{last.value !== null ? fmtNumber(last.value) : last.payload.slice(0, 60)}</span>
-              {unit && <span className="unit"> {unit}</span>}
+      <PageHeader
+        title={topicLabel(topic)}
+        subtitle={
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <code>{base.topic}</code>
+            {base.field && <span className="field-chip">{base.field}</span>}
+            <CopyButton text={topic} label="Копировать топик" />
+          </span>
+        }
+        actions={
+          last ? (
+            <div style={{ textAlign: "right" }}>
+              <div className="big-value">
+                {last.value !== null ? fmtNumber(last.value) : last.payload.slice(0, 60)}
+                {unit && <span className="muted" style={{ fontSize: 14, fontWeight: 400 }}> {unit}</span>}
+              </div>
               <div className="muted small">обновлено {fmtTime(last.t, true)}</div>
-            </>
+            </div>
           ) : (
-            <span className="muted">нет данных</span>
-          )}
-        </div>
-      </div>
+            <span className="muted">Нет данных</span>
+          )
+        }
+      />
 
-      <div className="card">
-        <div className="chart-head">
-          <div className="seg" role="group" aria-label="Интервал">
+      <div className="panel">
+        <div className="panel-head">
+          <div className="seg" role="group" aria-label="Период">
             {ranges.map(([label, ms]) => (
-              <button key={ms} className={range === ms ? "on" : ""} onClick={() => setRange(ms)}>
+              <button key={ms} className={range === ms ? "on" : ""} onClick={() => setRange(ms)} aria-pressed={range === ms}>
                 {label}
               </button>
             ))}
           </div>
+          <span className="page-actions">
+            <a className="btn sm" href={api2.csvUrl(topic, now - range, now, false)} download title="Скачать сырые значения за выбранный период">
+              <Download size={14} /> CSV
+            </a>
+            <a className="btn sm" href={api2.csvUrl(topic, now - range, now, true)} download title="CSV для Excel: разделитель ; и десятичная запятая">
+              <Download size={14} /> Excel
+            </a>
+          </span>
           {stats && (
             <div className="chart-stats">
               <span>мин {fmtNumber(stats.min)}</span>
               <span>сред {fmtNumber(stats.avg)}</span>
               <span>макс {fmtNumber(stats.max)}</span>
               <span>{stats.n.toLocaleString("ru-RU")} изм.</span>
-              {hist && hist.bucket_ms > 1000 && <span className="muted">шаг {Math.round(hist.bucket_ms / 1000)} с</span>}
+              {hist && hist.bucket_ms > 1000 && <span>шаг {Math.round(hist.bucket_ms / 1000)} с</span>}
             </div>
           )}
         </div>
-        {error && <div className="alert">{error}</div>}
-        {hist && hist.points.length === 0 ? (
-          <div className="empty">За выбранный интервал нет числовых значений.</div>
-        ) : (
-          <HistoryChart data={data} unit={unit} from={now - range} to={now} />
-        )}
+        <div className="panel-body">
+          {error && <ErrorState message={error} onRetry={load} />}
+          {hist && hist.points.length === 0 ? (
+            <div className="empty">Нет данных за выбранный период.</div>
+          ) : (
+            <HistoryChart data={data} unit={unit} from={now - range} to={now} />
+          )}
+        </div>
       </div>
 
-      <div className="card">
-        <div className="card-head">
+      <div className="panel">
+        <div className="panel-head">
           <h2>Последние сообщения</h2>
           {isAdmin && (
-            <div className="actions">
-              <button className="btn small" onClick={clearRetained}>
+            <div className="page-actions">
+              <button className="btn sm" onClick={clearRetained}>
                 Сбросить retain
               </button>
-              <button className="btn small danger" onClick={deleteHistory}>
+              <button className="btn sm outline-danger" onClick={deleteHistory}>
                 Удалить историю
               </button>
             </div>
           )}
         </div>
         <div className="table-wrap">
-          <table>
+          <table className="data">
             <thead>
               <tr>
                 <th>Время</th>
                 <th>Данные</th>
                 <th className="num">Значение</th>
-                <th>QoS</th>
+                <th className="num">QoS</th>
                 <th>Клиент</th>
               </tr>
             </thead>
@@ -167,12 +231,14 @@ export function TopicView({ topic, isAdmin }: { topic: string; isAdmin: boolean 
                 <tr key={i}>
                   <td className="nowrap">{fmtTime(m.t, true)}</td>
                   <td>
-                    <code className="payload">{m.payload}</code>
-                    {m.retain && <span className="badge small">retain</span>}
+                    <code className="trunc">{m.payload}</code>
+                    {m.retain && <span className="tag">retain</span>}
                   </td>
                   <td className="num">{m.value !== null ? fmtNumber(m.value) : "—"}</td>
-                  <td>{m.qos}</td>
-                  <td className="mono">{m.client_id}</td>
+                  <td className="num">{m.qos}</td>
+                  <td>
+                    <code>{m.client_id}</code>
+                  </td>
                 </tr>
               ))}
               {msgs.length === 0 && (

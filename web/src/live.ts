@@ -1,13 +1,11 @@
-// Live data store fed by the /api/ws WebSocket. Components subscribe with
-// useSyncExternalStore; updates are already batched by the server (2/s).
 import { useSyncExternalStore } from "react";
-import type { LiveMessage, Stats } from "./api";
+import type { EventItem, LiveMessage, Stats } from "./api";
 
 export interface Series {
   last: LiveMessage;
-  points: { t: number; v: number }[]; // recent numeric values for sparklines
-  rate: number; // messages per second over the last RATE_WINDOW_MS
-  arrivals: { t: number; n: number }[]; // batch arrival counts inside the window
+  points: { t: number; v: number }[];
+  rate: number;
+  arrivals: { t: number; n: number }[];
 }
 
 const RATE_WINDOW_MS = 10_000;
@@ -20,8 +18,11 @@ class LiveStore {
   topics = new Map<string, Series>();
   stats: Stats | null = null;
   connected = false;
-  version = 0; // bumps on every change; used as the snapshot
+  version = 0;
   clientsVersion = 0;
+  events: EventItem[] = [];
+  eventsVersion = 0;
+  private eventListeners = new Set<(e: EventItem) => void>();
   private listeners = new Set<Listener>();
   private ws: WebSocket | null = null;
   private retry = 0;
@@ -35,6 +36,13 @@ class LiveStore {
   };
 
   getVersion = () => this.version;
+
+  onEvent(fn: (e: EventItem) => void) {
+    this.eventListeners.add(fn);
+    return () => {
+      this.eventListeners.delete(fn);
+    };
+  }
 
   private emit() {
     this.version++;
@@ -53,12 +61,22 @@ class LiveStore {
     this.ws?.close();
     this.ws = null;
     this.topics.clear();
+    this.events = [];
     this.stats = null;
     this.connected = false;
     this.emit();
   }
 
-  /** Seed a sparkline from stored history so cards are not empty at start. */
+  forget(prefix: string) {
+    for (const k of [...this.topics.keys()]) if (k === prefix || k.startsWith(prefix + "/") || k.startsWith(prefix + "#")) this.topics.delete(k);
+    this.emit();
+  }
+
+  forgetWhere(fn: (topic: string) => boolean) {
+    for (const k of [...this.topics.keys()]) if (fn(k)) this.topics.delete(k);
+    this.emit();
+  }
+
   seed(topic: string, last: LiveMessage, points: { t: number; v: number }[]) {
     const existing = this.topics.get(topic);
     if (existing && existing.points.length > points.length) return;
@@ -86,6 +104,12 @@ class LiveStore {
       if (msg.type === "messages") this.applyBatch(msg.data as LiveMessage[]);
       else if (msg.type === "stats") this.stats = msg.data as Stats;
       else if (msg.type === "clients_changed") this.clientsVersion++;
+      else if (msg.type === "event") {
+        const e = msg.data as EventItem;
+        this.events = [e, ...this.events].slice(0, 100);
+        this.eventsVersion++;
+        this.eventListeners.forEach((l) => l(e));
+      }
       this.emit();
     };
     ws.onclose = () => {
@@ -101,9 +125,6 @@ class LiveStore {
   private applyBatch(list: LiveMessage[]) {
     const now = Date.now();
     if (!this.firstBatch) this.firstBatch = now;
-    // Rate = messages counted over a sliding 10 s window (or since the live
-    // connection started, if that is shorter), so a sensor reporting every
-    // 2 s shows 0.5 msg/s rather than "1 message in this 0.5 s batch".
     const span = Math.max(1000, Math.min(RATE_WINDOW_MS, now - this.firstBatch + 500));
     for (const m of list) {
       const s = this.topics.get(m.topic);
@@ -114,15 +135,11 @@ class LiveStore {
       }
       const arrivals = (s?.arrivals ?? []).filter((a) => now - a.t < RATE_WINDOW_MS);
       arrivals.push({ t: now, n: m.count });
-      // With two or more arrivals: messages after the first one divided by
-      // the time between the first and the last arrival (exact for periodic
-      // sensors). With one arrival: its count over the elapsed window.
       const total = arrivals.reduce((acc, a) => acc + a.n, 0);
       const rate =
         arrivals.length >= 2 ? ((total - arrivals[0].n) * 1000) / Math.max(1, now - arrivals[0].t) : (total * 1000) / span;
       this.topics.set(m.topic, { last: m, points, rate, arrivals });
     }
-    // Topics that went quiet decay to zero.
     for (const [topic, s] of this.topics) {
       if (s.arrivals.length && now - s.arrivals[s.arrivals.length - 1].t >= RATE_WINDOW_MS) {
         this.topics.set(topic, { ...s, rate: 0, arrivals: [] });

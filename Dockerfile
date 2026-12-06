@@ -17,7 +17,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 COPY web/embed.go ./web/embed.go
 COPY --from=web /web/dist ./web/dist
-ARG VERSION=1.0.0
+ARG VERSION=1.1.0
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X github.com/InKLaR1TY/mqttmon/internal/broker.Version=${VERSION}" -o /out/mqttmon ./cmd/mqttmon \
  && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/mqttbench ./cmd/mqttbench \
  && mkdir -p /out/data

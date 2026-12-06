@@ -27,11 +27,15 @@ import (
 	"github.com/InKLaR1TY/mqttmon/internal/api"
 	"github.com/InKLaR1TY/mqttmon/internal/auth"
 	"github.com/InKLaR1TY/mqttmon/internal/broker"
+	"github.com/InKLaR1TY/mqttmon/internal/rules"
 	"github.com/InKLaR1TY/mqttmon/internal/storage"
 	"github.com/InKLaR1TY/mqttmon/web"
 )
 
 func main() {
+	if shouldLaunchConsole(os.Args[1:], isTerminal(os.Stdin), isTerminal(os.Stdout), hasServerEnv()) {
+		os.Exit(runLauncher(os.Args[1:]))
+	}
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "version":
@@ -45,7 +49,13 @@ func main() {
 			os.Args = append(os.Args[:1], os.Args[2:]...)
 		}
 	}
-	cfg, err := parseConfig(os.Args[1:])
+	serveArgs, closeLog, err := applyLauncherConfig(os.Args[1:])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "configuration error:", err)
+		os.Exit(2)
+	}
+	defer closeLog()
+	cfg, err := parseConfig(serveArgs)
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return
@@ -53,7 +63,9 @@ func main() {
 		fmt.Fprintln(os.Stderr, "configuration error:", err)
 		os.Exit(2)
 	}
-	if err := run(cfg); err != nil {
+	sigCtx, stopSig := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stopSig()
+	if err := run(sigCtx, cfg); err != nil {
 		slog.Error("fatal", "err", err)
 		os.Exit(1)
 	}
@@ -69,7 +81,7 @@ func newLogger(cfg *Config) *slog.Logger {
 	return slog.New(slog.NewTextHandler(os.Stdout, opts))
 }
 
-func run(cfg *Config) error {
+func run(parent context.Context, cfg *Config) error {
 	log := newLogger(cfg)
 	slog.SetDefault(log)
 	log.Info("starting mqttmon", "version", broker.Version)
@@ -101,9 +113,17 @@ func run(cfg *Config) error {
 	if err := provisionUsers(cfg, authn, log); err != nil {
 		return err
 	}
+	if !cfg.AnonymousLocked {
+		if on, err := api.ApplySavedAnonymous(context.Background(), store, authn); err != nil {
+			log.Warn("saved anonymous access setting ignored", "err", err)
+		} else if on {
+			log.Warn("anonymous MQTT access is enabled in the panel settings")
+		}
+	}
 	if cfg.AllowAnonymous {
 		log.Warn("anonymous MQTT access is enabled", "acl", cfg.AnonymousACL)
 	}
+	ruleEngine := rules.New(store, log)
 
 	hub := api.NewHub()
 	bcfg := broker.DefaultConfig()
@@ -119,6 +139,7 @@ func run(cfg *Config) error {
 		OnPublish: func(m *broker.Message) {
 			store.Add(&storage.Record{Time: m.Time, Topic: m.Topic, Payload: m.Payload, QoS: m.QoS, Retain: m.Retain, ClientID: m.ClientID})
 			hub.Publish(m)
+			ruleEngine.Observe(m.Topic, m.Payload, m.Time)
 		},
 		OnRetain: func(topic string, m *broker.Message) {
 			if m == nil {
@@ -127,8 +148,10 @@ func run(cfg *Config) error {
 				store.SetRetained(topic, m.Payload, m.QoS, m.Time)
 			}
 		},
-		OnClient: func(string, bool) { hub.ClientsChanged() },
+		OnClient:      func(string, bool) { hub.ClientsChanged() },
+		OnClientEvent: func(ev broker.ClientEvent) { api.LogClientEvent(ruleEngine, ev) },
 	}, log)
+	defer b.Close()
 	rows, err := store.LoadRetained()
 	if err != nil {
 		return fmt.Errorf("load retained: %w", err)
@@ -171,10 +194,23 @@ func run(cfg *Config) error {
 	if err != nil {
 		return err
 	}
-	apiSrv := api.New(b, store, authn, hub, static, api.Options{SecureCookie: cfg.SecureCookie || cfg.HTTPTLS, TrustProxy: cfg.TrustProxy}, log)
-	ctx, cancel := context.WithCancel(context.Background())
+	apiSrv := api.New(b, store, authn, hub, static, api.Options{SecureCookie: cfg.SecureCookie || cfg.HTTPTLS, TrustProxy: cfg.TrustProxy,
+		MQTTAddr: cfg.MQTTAddr, MQTTSAddr: cfg.MQTTSAddr, PublicHost: cfg.PublicHost, AnonymousLocked: cfg.AnonymousLocked}, log)
+	ruleEngine.SetNotifier(hub.Event)
+	ruleEngine.SetPublisher(func(topic string, payload []byte) { _ = b.Publish(topic, payload, 1, false, "rules") })
+	apiSrv.SetRules(ruleEngine)
+	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	go hub.Run(ctx, func() any { return apiSrv.StatsPayload(ctx) })
+	ruleDone := make(chan struct{})
+	go func() {
+		ruleEngine.Run(ctx)
+		close(ruleDone)
+	}()
+	defer func() {
+		cancel()
+		<-ruleDone
+	}()
 	go func() {
 		t := time.NewTicker(time.Minute)
 		defer t.Stop()
@@ -213,11 +249,9 @@ func run(cfg *Config) error {
 		}()
 	}
 
-	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	select {
-	case s := <-sig:
-		log.Info("shutting down", "signal", s.String())
+	case <-parent.Done():
+		log.Info("shutting down")
 	case err := <-errc:
 		if err != nil {
 			log.Error("listener failed", "err", err)
@@ -226,8 +260,8 @@ func run(cfg *Config) error {
 	shCtx, shCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer shCancel()
 	_ = httpSrv.Shutdown(shCtx)
-	cancel()
 	b.Close()
+	cancel()
 	log.Info("stopped")
 	return nil
 }
@@ -273,13 +307,23 @@ func provisionUsers(cfg *Config, a *auth.Authenticator, log *slog.Logger) error 
 		}
 		log.Info("users provisioned from file", "file", cfg.UsersFile, "count", len(f.Users))
 	}
-	hasAdmin := false
+	hasAdmin, adminExists := false, false
 	for _, u := range a.Users() {
+		if u.Username == cfg.AdminUser {
+			adminExists = true
+		}
 		if u.Role == auth.RoleAdmin {
 			hasAdmin = true
 		}
+		if u.Username == cfg.AdminUser && cfg.AdminPassword != "" {
+			if err := a.PutUser(u.Username, cfg.AdminPassword, "", auth.RoleAdmin, nil); err != nil {
+				return fmt.Errorf("update admin password: %w", err)
+			}
+			log.Info("administrator password set from MQTTMON_ADMIN_PASSWORD", "user", u.Username)
+			hasAdmin = true
+		}
 	}
-	if hasAdmin {
+	if hasAdmin && (adminExists || cfg.AdminPassword == "") {
 		return nil
 	}
 	pw := cfg.AdminPassword

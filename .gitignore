@@ -69,3 +69,7 @@ bench/results-*/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Launcher / release ----------------------------------------------------
+mqttmon-data/
+/dist/
